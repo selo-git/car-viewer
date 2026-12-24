@@ -37,7 +37,7 @@ const WRAPS=[
   ['tw_bronze','Satin Bronze Dust（TeckWrap CPX475M）','Bronze Dust','#4a3a22',[.1643,.1015,.0384],[.0514,.0317,.012],[.0123,.0076,.0029],.85,.45,.45],
   ['m3_umbra','Gloss Umbra Rosso（3M PWF-GP263）','Umbra Rosso','#6e0d14',[.3742,.0097,.0168],[.1169,.003,.0052],[.0281,.0007,.0013],.85,.28,.006]
 ];
-const mk=a=>({id:a[0],name:a[1],short:a[2],dot:a[3],face:a[4],mid:a[5],flop:a[6],metal:a[7],rough:a[8],cc:a[9],glit:a[10]||0,gc:a[11]});
+const mk=a=>({id:a[0],name:a[1],short:a[2],dot:a[3],face:a[4],mid:a[5],flop:a[6],metal:a[7],rough:a[8],cc:a[9],glit:a[10]||0,gc:a[11],spec:a[12]??1});
 const STOCK=CFG.colors.map(mk),PAINTS=[...STOCK,...WRAPS.map(mk)];
 // ---------- 描画の土台 ----------
 const stage=$('stage'),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),SMALL=Math.min(innerWidth,innerHeight)<700;
@@ -84,7 +84,7 @@ const applyU=(U,Q)=>{U.cFace.value.set(...Q.face);U.cMid.value.set(...Q.mid);U.c
 const PU=makeU(),paintMats=[];let curPaint=STOCK.find(p=>p.id===CFG.color)||STOCK[0],bodyMatte=false;
 const matte=m=>{m.roughness=Math.max(m.roughness,.45);if(m.clearcoat>0)m.clearcoatRoughness=Math.max(m.clearcoatRoughness,.45);return m};
 function paintM(U=PU,Q=curPaint){
-  const m=P([1,1,1],Q.metal,Q.rough,cc(1,Q.cc));if(U===PU){paintMats.push(m);if(bodyMatte)matte(m)}
+  const m=P([1,1,1],Q.metal,Q.rough,cc(1,Q.cc));m.specularIntensity=Q.spec??1;if(U===PU){paintMats.push(m);if(bodyMatte)matte(m)}
   return patch(world(m),'paint',sh=>{Object.assign(sh.uniforms,U);head(sh,'','uniform vec3 cFace;uniform vec3 cMid;uniform vec3 cFlop;uniform float uGlit;uniform vec3 uGC;');
     frag(sh,'normal_fragment_maps',`{float q=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.);float t=pow(1.-q,1.25);vec3 pc=t<.4?mix(cFace,cMid,t/.4):mix(cMid,cFlop,(t-.4)/.6);
 if(metalnessFactor>.2){vec3 g=vWp*900.;float k=1.-smoothstep(.5,1.5,length(fwidth(g)));if(k>.01)pc*=1.+(h13(floor(g))-.5)*.9*k;}
@@ -95,7 +95,7 @@ if(!gl_FrontFacing)pc=vec3(.006);diffuseColor.rgb=pc;}`);
 const carbon=gl=>patch(world(P([1,1,1],0,gl?.32:.55,{...cc(gl?.55:0,.05),envMapIntensity:.5})),'carbon',sh=>{head(sh,'varying vec3 vCN;','varying vec3 vCN;');sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvCN=normalize(mat3(modelMatrix)*objectNormal);');
   frag(sh,'color_fragment',`{vec3 n=abs(normalize(vCN));vec2 uv;vec3 tA,tB;if(n.y>n.x&&n.y>n.z){uv=vWp.xz;tA=vec3(1.,0.,0.);tB=vec3(0.,0.,1.);}else if(n.x>n.z){uv=vWp.zy;tA=vec3(0.,0.,1.);tB=vec3(0.,1.,0.);}else{uv=vWp.xy;tA=vec3(1.,0.,0.);tB=vec3(0.,1.,0.);}
 uv/=.006;vec2 c=floor(uv),q=fract(uv);bool hor=mod(c.x+c.y,4.)<2.;vec3 V=normalize(cameraPosition-vWp);float an=abs(dot(V,hor?tA:tB)),fib=.72+.28*sin((hor?q.y:q.x)*3.14159),lum=mix(.008,.055,an)*fib,aa=clamp(max(fwidth(uv.x),fwidth(uv.y))*1.2-.4,0.,1.);diffuseColor.rgb=vec3(.96,1.,1.06)*mix(lum,.024,aa);}`)});
-function setPaint(id){const Q=PAINTS.find(p=>p.id===id);if(!Q)return;curPaint=Q;applyU(PU,Q);paintMats.forEach(m=>{m.metalness=Q.metal;m.roughness=Q.rough;m.clearcoat=1;m.clearcoatRoughness=Q.cc;if(bodyMatte||m.userData.matte)matte(m)});$('paints').querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
+function setPaint(id){const Q=PAINTS.find(p=>p.id===id);if(!Q)return;curPaint=Q;applyU(PU,Q);paintMats.forEach(m=>{m.metalness=Q.metal;m.roughness=Q.rough;m.specularIntensity=Q.spec??1;m.clearcoat=1;m.clearcoatRoughness=Q.cc;if(bodyMatte||m.userData.matte)matte(m)});$('paints').querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
 // ---------- 部品ごとの色 ----------
 const mix=['conic-gradient(#8a8d91,#2ab0c4,#3a2f9a,#8a8d91)'],BODY={id:'body',name:'ボディと同じ色',short:'ボディ同色',dot:mix[0]};
 const FIN=[{id:'silver',name:'クローム',short:'クローム',dot:'linear-gradient(135deg,#f4f4f5,#9b9ea3)'},{id:'dark',name:'ダーククローム',short:'ダーククローム',dot:'linear-gradient(135deg,#6a6d72,#26282b)'},{id:'gloss',name:'グロスブラック',short:'艶黒',dot:'#050506'},{id:'satin',name:'艶消しブラック',short:'艶消し黒',dot:'#1a1b1d'},{id:'carbon_g',name:'カーボン調（艶あり）',short:'カーボン艶あり',dot:'repeating-linear-gradient(45deg,#0b0b0c 0 3px,#3a3b3e 3px 6px)'},{id:'carbon_m',name:'カーボン調（艶消し）',short:'カーボン艶消し',dot:'repeating-linear-gradient(45deg,#151516 0 3px,#2a2a2c 3px 6px)'},{id:'copper',name:'マットカッパー',short:'カッパー',dot:'#b0603a'},{id:'red',name:'レッド',short:'レッド',dot:'#c3121a'}];
