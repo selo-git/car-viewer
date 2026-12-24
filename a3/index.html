@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A3 セダン 3D</title>
+<meta name="description" content="Audi A3 セダン（2025年型の顔）を回して見られる3Dビューアー。パネル別と部品別の色替え、ラッピング・PPF、エアロ、ホイール、照明の切り替え、車内視点、レンダー画像の一覧がある。">
+<meta property="og:title" content="アウディ A3 セダン">
+<meta property="og:description" content="ラッピング・PPFへの塗り替え、パネルと部品ごとの色替え、エアロ、ホイール、照明の切り替え、車内視点。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://selo-git.github.io/car-viewer/a3/">
+<meta property="og:image" content="https://selo-git.github.io/car-viewer/a3/images/outdoor_f34w.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* VOICE everyday, a hobbyist's own car on a turntable
+   IDEA a photo-studio turntable: the car is the whole screen, the light is the thing you swap
+   PICTURE the live 3D car filling the viewport, lit by the chosen environment
+   COLOUR deep graphite ground #15171a, light ink #eef0f2, accent signal red #e5322d
+   TYPE Inter 700 + Noto Sans JP
+   LAYOUT full-bleed canvas; title top-left, light chips bottom; on phone chips wrap under a slim title */
+:root{color-scheme:dark;--bg:#15171a;--ink:#eef0f2;--mute:#a7adb4;--panel:rgba(21,23,26,.72);--line:rgba(255,255,255,.14);--acc:#e5322d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Noto Sans JP",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 16px) max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px));pointer-events:none}
+.top::before{content:"";position:absolute;inset:0 0 -40px;background:linear-gradient(to bottom,rgba(12,14,16,.72),rgba(12,14,16,.5) 60%,rgba(12,14,16,0));z-index:-1;pointer-events:none}
+.top>*{pointer-events:auto}
+h1{margin:0;font-size:clamp(22px,3.2vw,34px);line-height:1.05;letter-spacing:-.02em;font-weight:700;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.sub{margin:6px 0 0;color:#dfe3e7;font-size:13px;max-width:34em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.views{display:flex;gap:6px;flex-wrap:wrap}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 max(4vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(4vw,16px,env(safe-area-inset-left,0px));display:grid;gap:10px;pointer-events:none}
+.bottom>*{pointer-events:auto}
+.bottom::before{content:"";position:absolute;inset:-28px 0 0 0;background:linear-gradient(to top,rgba(15,16,18,.92) 0%,rgba(15,16,18,.78) 70%,rgba(15,16,18,0) 100%);z-index:-1;pointer-events:none}
+body.collapsed .bottom,body.collapsed .sub{display:none}
+#panel .ic{display:inline-block;transition:transform .2s}
+body.collapsed #panel .ic{transform:rotate(180deg)}
+.lights{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:2px}
+.lights::-webkit-scrollbar{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 15px;min-height:40px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
+button:hover{border-color:rgba(255,255,255,.4)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35)}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#d4d8dc;font-size:13px}
+.meta a{color:#d4d8dc}
+.hint{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#load{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+#load .box{width:min(320px,70vw);text-align:center}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#err{color:#ffb4b0}
+#gal{position:fixed;inset:0;z-index:5;background:#0c0d0f}
+.track{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.track::-webkit-scrollbar{display:none}
+.track figure{flex:0 0 100%;margin:0;height:100%;scroll-snap-align:center;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 64px) 0 calc(env(safe-area-inset-bottom,0px) + 20px)}
+.track img{width:100%;height:100%;object-fit:contain;display:block}
+.track figcaption{text-align:center;font-size:15px;padding:0 16px}
+#g-prev,#g-next{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:48px;height:48px;padding:0;font-size:26px;line-height:1}
+#g-prev{left:max(12px,env(safe-area-inset-left,0px))}#g-next{right:max(12px,env(safe-area-inset-right,0px))}
+#g-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));min-height:44px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ls{display:none}
+.rowlab{display:block;flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--ink);width:4em;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:2px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border-color:transparent;font-weight:600;color:#d4d8dc;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tabs button[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--ink)}
+.lights .rowlab{display:none}
+.parts button{border-radius:8px}
+.sep{flex:none;width:1px;align-self:stretch;margin:4px 4px;background:var(--line)}
+button.type{border-style:dashed}
+button.type[aria-pressed=true]{border-style:solid}
+.lights button{flex:none}
+.credit summary{cursor:pointer;list-style:none;display:inline}
+.credit summary::-webkit-details-marker{display:none}
+@media(max-width:600px){
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 10px);gap:8px}
+h1{font-size:20px}
+.sub,#lightNote{display:none}
+.views{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}
+.views button{flex:none;padding:6px 12px;min-height:40px;font-size:13px}
+.bottom{gap:6px;padding-left:0;padding-right:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.lights{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px max(16px,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+.lights::-webkit-scrollbar{display:none}
+.lights button{flex:none;padding:7px 12px;min-height:40px;font-size:13px}
+.tabs{padding-inline:max(16px,env(safe-area-inset-left,0px))}.tabs button{padding:6px 11px;min-height:40px;font-size:13px}
+.lf{display:none}.ls{display:inline}
+.rowlab{width:3.6em;font-size:12px}
+.meta{font-size:12px;padding:0 16px}
+}
+@media(max-height:500px) and (orientation:landscape){
+.sub,#lightNote{display:none}
+h1{font-size:18px}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.bottom{gap:4px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+.lights{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.lights button,.views button{min-height:34px;padding:5px 10px;font-size:12px}
+.lf{display:none}.ls{display:inline}
+}
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+
+<div class="top">
+  <div>
+    <h1>A3 セダン ビューアー（後期仕様）</h1>
+    <p class="sub">2025年型の顔と内装を移植した新しいモデルです。ボディ全体やボンネットなどのパネル、エアロ、リング、ミラー、ホイールの色と照明を組み合わせて比べられます。ドラッグで回転、ピンチ・ホイールで拡大縮小。</p>
+  </div>
+  <div class="views" role="group" aria-label="視点">
+    <button id="v-front">フロント</button>
+    <button id="v-side">サイド</button>
+    <button id="v-rear">リア</button>
+    <button id="v-cabin">車内</button>
+    <button id="shots" aria-haspopup="dialog"><span class="lf">レンダー画像</span><span class="ls">画像</span></button>
+    <button id="spin" aria-pressed="true"><span class="lf">自動回転</span><span class="ls">回転</span></button>
+    <button id="panel" aria-expanded="true" aria-controls="bottomPanel"><span class="ic">▾</span> <span class="lf">パネルを閉じる</span><span class="ls">閉じる</span></button>
+  </div>
+</div>
+
+<div class="bottom" id="bottomPanel">
+  <div class="tabs" role="group" aria-label="変える場所" id="tabs"></div>
+  <div class="lights parts" role="group" aria-label="塗る場所" id="panPart"></div>
+  <div class="lights" role="group" aria-label="ボディカラー" id="paints"></div>
+  <div class="lights" role="group" aria-label="パネルの色" id="panRow"></div>
+  <div class="lights" role="group" aria-label="フロントリップの色" id="lipRow"></div>
+  <div class="lights" role="group" aria-label="サイドスカートの色" id="skirtRow"></div>
+  <div class="lights" role="group" aria-label="リアディフューザーの色" id="diffRow"></div>
+  <div class="lights" role="group" aria-label="トランクスポイラーの色" id="trunkRow"></div>
+  <div class="lights parts" role="group" aria-label="色を変える部品" id="detPart"></div>
+  <div class="lights" role="group" aria-label="部品の色" id="detRow"></div>
+  <div class="lights" role="group" aria-label="ホイール" id="wheelRow"></div>
+  <div class="lights" role="group" aria-label="照明" id="lights"></div>
+  <div class="meta">
+    <span class="hint" id="lightNote"></span>
+    <a class="hint" href="../" style="color:inherit">車の一覧へ</a><details class="hint credit" id="credit"><summary>クレジット</summary> モデル: <a href="https://sketchfab.com/3d-models/audi-a3-2021-trim-bb52322182cb47848a6b6ffd7b03bf87">“Audi A3 2021 trim” by WillisChiejina</a>、<a href="https://sketchfab.com/3d-models/audi-a3-2025-795982ce947f4d5da5567ed99bd35f10">“Audi A3 2025” by ankitcomxrr</a>（どちらも<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、形状・塗装・部品を変更）／照明: <a href="https://polyhaven.com">Poly Haven</a>（CC0）。個人の趣味の制作物で、Audi とは関係ありません</details>
+  </div>
+</div>
+
+<div id="gal" role="dialog" aria-modal="true" aria-label="レンダー画像" hidden>
+  <div class="track" id="track" tabindex="0"></div>
+  <button id="g-prev" aria-label="前の画像">‹</button><button id="g-next" aria-label="次の画像">›</button><button id="g-close">閉じる</button>
+</div>
+
+<div id="load"><div class="box"><div id="loadText">モデルを読み込み中…（約9MB）</div><div class="bar"><i id="loadBar"></i></div><div id="err"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-FassWWYNEPQsuRQm+59KIMcDetEc30bNyE9yfx16Ok8lvoowyH81LtrPmLWltJMh" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js" integrity="sha384-+PLsQO4w3MDw9j/BIfI39FwkHgP529+6lUuQU4q5vUyzd5lGB+3wKmIGIME+XvCF" crossorigin="anonymous"></script>
+<script>
+{
+const LIGHTS=[
+  {id:'sunny',name:'晴天の昼',short:'晴天',file:'data/rural_asphalt_road_1k.b64.txt',exp:0.95,ground:'#4a4a48',dot:'#8fc3e8',sun:{I:7.5,color:'#fff1dc'},bg:'images/sunny_4k.jpg',note:'直射日光。ハイライトは暖かいグレー、影側はチャコールに落ちる'},
+  {id:'overcast',name:'曇り',short:'曇り',file:'data/overcast_soil_puresky_1k.b64.txt',exp:1.15,ground:'#5a5c5e',dot:'#b9bec4',note:'拡散光。いちばん素の色に近い見え方'},
+  {id:'sunset',name:'夕日',short:'夕日',file:'data/kiara_8_sunset_1k.b64.txt',exp:1.0,ground:'#3d3229',dot:'#f0a35c',sun:{I:3.2,color:'#ffb77a'},note:'低い太陽。シャンパン〜ブロンズ寄りに色が転ぶ'},
+  {id:'night',name:'夜の街灯',short:'夜',file:'data/cobblestone_street_night_1k.b64.txt',exp:1.7,ground:'#221d18',dot:'#e7b36a',note:'ナトリウム灯。映り込みが強く、トープ寄りに見える'},
+  {id:'lampNa',name:'深夜・街灯（オレンジ）',short:'街灯 橙',file:'data/cobblestone_street_night_1k.b64.txt',exp:1.0,ground:'#3a3632',dot:'#ff9a3c',note:'周囲は真っ暗で、上からナトリウム灯が1本だけ当たる。ボディはオレンジに染まり、影側はほぼ黒に沈む',night:{bg:'#040507',envK:0.06,color:'#ffae5c',I:95}},
+  {id:'lampLed',name:'深夜・街灯（白色LED）',short:'街灯 白',file:'data/cobblestone_street_night_1k.b64.txt',exp:1.0,ground:'#36383b',dot:'#dfe8ff',note:'周囲は真っ暗で、上から白色LEDの街灯が1本だけ当たる。色味は素に近く、ハイライトが鋭く出る',night:{bg:'#040507',envK:0.06,color:'#eef3ff',I:95}},
+  {id:'studio',name:'スタジオ',short:'スタジオ',file:'data/studio_small_03_1k.b64.txt',exp:1.0,ground:'#34363a',dot:'#f2f2f2',note:'白いソフトボックス。カタログ写真に近い印象'}
+];
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+const SMALL=Math.min(innerWidth,innerHeight)<700;
+renderer.setPixelRatio(Math.min(devicePixelRatio,SMALL?1.5:2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.physicallyCorrectLights=true;
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.backgroundBlurriness=0.35;
+const camera=new THREE.PerspectiveCamera(32,1,0.1,200);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.08;
+controls.minDistance=3.2;controls.maxDistance=14;
+controls.maxPolarAngle=Math.PI*0.495;
+controls.target.set(0,0.6,0);
+controls.autoRotate=true;controls.autoRotateSpeed=0.8;
+controls.enableZoom=false;controls.enablePan=true;controls.screenSpacePanning=true;
+let carRoot=null;const HOME=new THREE.Vector3(0,0.6,0);
+// 頂点に焼き込んだ遮蔽（AO）を、環境光の拡散・反射の両方に掛ける
+function ao(m){
+  if(m.userData.ao)return m;m.userData.ao=1;m.side=THREE.DoubleSide;
+  const prev=m.onBeforeCompile,key='ao|'+prev.toString();
+  m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);
+    sh.vertexShader='attribute float _ao;varying float vAO;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAO=_ao;');
+    sh.fragmentShader='varying float vAO;\n'+sh.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+{float sa=clamp(vAO*1.7,0.,1.);reflectedLight.indirectDiffuse*=vAO;reflectedLight.indirectSpecular*=sa;
+#ifdef USE_CLEARCOAT
+clearcoatSpecular*=sa;
+#endif
+}`)};
+  m.customProgramCacheKey=()=>key;return m;
+}
+// ガラス：正面は透け、斜めほど映り込む
+const GLASS={wind_screen:[0.10,[0.004,0.006,0.005]],wind_screen_tint:[0.42,[0.004,0.005,0.005]],RL_LampGlass:[0.02,[0,0,0]],back_light_cover:[0.55,[0.055,0.001,0.001]]};
+function glassMaterial(op,c){
+  const m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(...c),metalness:0,roughness:0.02,transparent:true,depthWrite:false,premultipliedAlpha:true});
+  m.onBeforeCompile=sh=>{sh.uniforms.uOp={value:op};
+    sh.fragmentShader='uniform float uOp;\n'+sh.fragmentShader.replace('#include <output_fragment>',`#include <output_fragment>
+{float F=0.04+0.96*pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),5.);gl_FragColor.a=uOp+(1.-uOp)*F;}`).replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directSpecular*=0.25;').replace('#include <premultiplied_alpha_fragment>','').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(dot(normal,vViewPosition)<0.)normal=-normal;\n#ifdef USE_CLEARCOAT\nclearcoatNormal=normal;\n#endif')};
+  return m;
+}
+const pmrem=new THREE.PMREMGenerator(renderer);
+// 街灯（深夜プリセット用のスポットライト）
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const spot=new THREE.SpotLight(0xffffff,0,0,0.62,0.75,2);
+spot.position.set(2.0,5.4,1.2);spot.target.position.set(0,0.35,0.2);
+spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.bias=-0.0004;spot.shadow.normalBias=0.02;spot.shadow.camera.near=1;spot.shadow.camera.far=14;
+scene.add(spot);scene.add(spot.target);
+const sun=new THREE.DirectionalLight(0xffffff,0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.015;sun.shadow.radius=2.5;
+Object.assign(sun.shadow.camera,{left:-3.4,right:3.4,top:3.4,bottom:-3.4,near:1,far:24});sun.visible=false;scene.add(sun);
+// 背景写真を地面に投影して、車を実際の路面に置く
+const DOME={tex:{value:null}};
+const dome=new THREE.Mesh(new THREE.SphereGeometry(90,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{map:DOME.tex},
+ vertexShader:'varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}',
+ fragmentShader:`uniform sampler2D map;varying vec3 vW;
+void main(){vec3 o=cameraPosition,d=normalize(vW-o);const float R=45.;const float H=1.6;
+ float b=dot(o,d),t=-b+sqrt(max(b*b-dot(o,o)+R*R,0.));if(d.y<0.){float g=-o.y/d.y;if(g>0.)t=min(t,g);}
+ vec3 q=normalize(o+d*t-vec3(0.,H,0.));
+ vec2 uv=vec2(atan(q.z,q.x)*0.15915494+0.5,asin(clamp(q.y,-1.,1.))*0.31830989+0.5);
+ vec3 c=texture2D(map,uv).rgb;gl_FragColor=vec4(c*c*6.,1.);
+ #include <tonemapping_fragment>
+ #include <encodings_fragment>
+}`}));dome.renderOrder=-1;dome.frustumCulled=false;dome.visible=false;scene.add(dome);
+const catcher=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.ShadowMaterial({opacity:0.72}));catcher.rotation.x=-Math.PI/2;catcher.position.y=0.002;catcher.receiveShadow=true;catcher.visible=false;scene.add(catcher);
+function sunDir(d){let best=-1,bi=0;const D=d.data,n=d.width*d.height;for(let i=0;i<n;i++){const v=THREE.DataUtils.fromHalfFloat?THREE.DataUtils.fromHalfFloat(D[i*4])+THREE.DataUtils.fromHalfFloat(D[i*4+1]):D[i*4];if(v>best){best=v;bi=i}}
+  const u=(bi%d.width+0.5)/d.width,v=1-(Math.floor(bi/d.width)+0.5)/d.height,th=(u-0.5)*2*Math.PI,ph=(v-0.5)*Math.PI;return new THREE.Vector3(Math.cos(ph)*Math.cos(th),Math.sin(ph),Math.cos(ph)*Math.sin(th))}
+let ENVK=1;
+function applyEnvK(){if(!carRoot)return;carRoot.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(!m)return;if(m.userData.e0===undefined)m.userData.e0=(m.envMapIntensity===undefined?1:m.envMapIntensity);m.envMapIntensity=m.userData.e0*ENVK})});groundMat.envMapIntensity=ENVK}
+
+// 地面：中心が濃く外側が透ける円盤＋接地影
+function radial(stops){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const gr=g.createRadialGradient(128,128,0,128,128,128);stops.forEach(s=>gr.addColorStop(s[0],s[1]));g.fillStyle=gr;g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);return t}
+const groundMat=new THREE.MeshStandardMaterial({color:0x4a4a48,roughness:0.92,metalness:0,transparent:true,alphaMap:radial([[0,'#fff'],[0.55,'#fff'],[1,'#000']]),depthWrite:false});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(9,64),groundMat);ground.rotation.x=-Math.PI/2;scene.add(ground);ground.receiveShadow=true;
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.6,6.6),new THREE.MeshBasicMaterial({color:0x000000,alphaMap:new THREE.TextureLoader().load('images/floor.jpg'),transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=0.003;shadow.renderOrder=1;scene.add(shadow);
+
+// デイトナグレー：見る角度で色が移る塗装（Blenderの設定を移植）
+const PAINTS=[
+  {id:'daytona',name:'デイトナグレー（純正塗装）',short:'デイトナグレー',dot:'#55585c',face:[0.17,0.167,0.160],mid:[0.062,0.064,0.070],flop:[0.016,0.018,0.026],metal:0.95,rough:0.36,cc:0.03},
+  {id:'indigo',name:'ロイヤルインディゴ（ラッピング）',short:'ロイヤルインディゴ',dot:'#3a2f9a',face:[0.105,0.068,0.50],mid:[0.026,0.014,0.115],flop:[0.004,0.002,0.018],metal:0.9,rough:0.30,cc:0.01},
+  {id:'bluediamond',name:'Blue Diamond（透明PPF）',short:'Blue Diamond',dot:'linear-gradient(135deg,#55585c 40%,#8fc0ff)',face:[0.17,0.167,0.160],mid:[0.062,0.064,0.070],flop:[0.016,0.018,0.026],metal:0.95,rough:0.36,cc:0.008,glit:1},
+  {id:'bluevelvet',name:'Blue Velvet（カラーPPF）',short:'Blue Velvet',dot:'#0d1433',face:[0.009,0.012,0.040],mid:[0.003,0.004,0.013],flop:[0.001,0.001,0.003],metal:0.6,rough:0.30,cc:0.006,glit:1},
+  {id:'dreamturq',name:'Dream Turquoise Green（カメレオンPPF）',short:'Dream Turquoise',dot:'linear-gradient(135deg,#bdbcc8 35%,#5fe0a8)',face:[0.44,0.42,0.50],mid:[0.30,0.44,0.40],flop:[0.03,0.52,0.26],metal:0.85,rough:0.30,cc:0.006,glit:1,gc:[0.35,1.0,0.6]},
+  {id:'montego',name:'Montego Blue（カラーPPF）',short:'Montego Blue',dot:'#1f2a47',face:[0.028,0.045,0.12],mid:[0.008,0.012,0.032],flop:[0.0015,0.002,0.005],metal:0.75,rough:0.30,cc:0.006,glit:1,gc:[0.45,0.6,1.0]},
+  {id:'tempoteal',name:'Tempo Teal（カラーPPF）',short:'Tempo Teal',dot:'#2ab0c4',face:[0.022,0.47,0.60],mid:[0.010,0.24,0.33],flop:[0.003,0.055,0.080],metal:0.12,rough:0.30,cc:0.008},
+  {id:'eucalyptus',name:'Eucalyptus Blue（カラーPPF）',short:'Eucalyptus Blue',dot:'#6d8c9c',face:[0.13,0.20,0.25],mid:[0.058,0.095,0.13],flop:[0.018,0.030,0.042],metal:0.08,rough:0.35,cc:0.008},
+  {id:'racinggreen',name:'Martin Racing Green（カラーPPF）',short:'Racing Green',dot:'#1f6e52',face:[0.028,0.25,0.14],mid:[0.0075,0.10,0.054],flop:[0.0018,0.023,0.014],metal:0.85,rough:0.30,cc:0.006,glit:1,gc:[0.6,1.0,0.8]},
+  {id:'chambp',name:'Chameleon Blue Purple（カメレオンPPF）',short:'Blue Purple',dot:'linear-gradient(135deg,#8a5ac8 40%,#2f6fd8)',face:[0.26,0.09,0.58],mid:[0.08,0.06,0.48],flop:[0.01,0.12,0.62],metal:0.85,rough:0.28,cc:0.006,glit:1,gc:[0.7,0.6,1.0]},
+  {id:'chamtp',name:'Chameleon Tiffany Pink（カメレオンPPF）',short:'Tiffany Pink',dot:'linear-gradient(135deg,#8fd8c8 50%,#e8a0c0)',face:[0.27,0.69,0.58],mid:[0.15,0.53,0.43],flop:[0.45,0.26,0.38],metal:0.45,rough:0.30,cc:0.006,glit:1,gc:[1.0,0.55,0.75]},
+  {id:'iridemerald',name:'Iridescent Emerald Green（カメレオンPPF）',short:'Irid. Emerald',dot:'linear-gradient(135deg,#9aa840 45%,#1e4a40)',face:[0.33,0.39,0.05],mid:[0.10,0.14,0.016],flop:[0.013,0.069,0.05],metal:0.85,rough:0.30,cc:0.006,glit:1,gc:[1.0,0.85,0.3]},
+  {id:'matteclear',name:'デイトナグレー＋マットクリアPPF',short:'マットデイトナ',dot:'#5b5e61',face:[0.17,0.167,0.160],mid:[0.062,0.064,0.070],flop:[0.016,0.018,0.026],metal:0.9,rough:0.45,cc:0.45},
+  {id:'silkash',name:'Silk Ash Matte Grey（TeckWrap）',short:'Silk Ash',dot:'#3a3b3d',face:[0.065,0.066,0.068],mid:[0.032,0.033,0.035],flop:[0.012,0.013,0.015],metal:0.55,rough:0.55,cc:0.6},
+  {id:'satinsapphire',name:'Matte Satin Sapphire（ALUKO）',short:'Satin Sapphire',dot:'#1f4fd0',face:[0.03,0.15,0.78],mid:[0.006,0.04,0.40],flop:[0.002,0.012,0.12],metal:0.9,rough:0.38,cc:0.45},
+  {id:'mystgreen',name:'Matte Mystical Green（ALUKO）',short:'Mystical Green',dot:'#2d3631',face:[0.036,0.047,0.041],mid:[0.015,0.020,0.017],flop:[0.005,0.007,0.006],metal:0.6,rough:0.5,cc:0.6},
+  {id:'mattegoldblue',name:'Matte Chameleon Gold Blue（ALUKO）',short:'Matte Gold Blue',dot:'linear-gradient(135deg,#f0e6c0 40%,#b8cce8)',face:[0.75,0.71,0.52],mid:[0.62,0.68,0.66],flop:[0.42,0.56,0.76],metal:0.5,rough:0.45,cc:0.5},
+  {id:'cherrysteel',name:'Cherry Steel（TeckWrap カメレオン）',short:'Cherry Steel',dot:'linear-gradient(135deg,#c8c8cc 40%,#d890a8)',face:[0.56,0.55,0.58],mid:[0.46,0.38,0.42],flop:[0.45,0.19,0.28],metal:0.95,rough:0.22,cc:0.01},
+  {id:'phantompurple',name:'Phantom Purple（TeckWrap カメレオン）',short:'Phantom Purple',dot:'linear-gradient(135deg,#a040b0 30%,#1a0a20)',face:[0.30,0.04,0.32],mid:[0.06,0.012,0.08],flop:[0.012,0.004,0.018],metal:0.9,rough:0.25,cc:0.01},
+  {id:'tw_racing',name:'TeckWrap Gloss Racing Green（CPX413）',short:'TW Racing Green',dot:'#14262a',face:[0.0168, 0.0465, 0.0556],mid:[0.0052, 0.0145, 0.0174],flop:[0.0013, 0.0035, 0.0042],metal:0.85,rough:0.28,cc:0.006},
+  {id:'tw_noble',name:'TeckWrap Gloss Noble Green（CPX502）',short:'TW Noble Green',dot:'#1f9a50',face:[0.0137, 0.3231, 0.0802],mid:[0.0045, 0.0297, 0.0174],flop:[0.0011, 0.0071, 0.0042],metal:0.85,rough:0.28,cc:0.006},
+  {id:'m3_brg',name:'3M PWF Gloss British Racing Green（PWF-GP276）',short:'3M BRG',dot:'#1d5a3e',face:[0.0295, 0.2454, 0.1156],mid:[0.0092, 0.0767, 0.0361],flop:[0.0022, 0.0184, 0.0087],metal:0.85,rough:0.28,cc:0.006},
+  {id:'m3_verde',name:'3M PWF Gloss Verde Antico（PWF-GP256）',short:'3M Verde Antico',dot:'#7d7046',face:[0.4922, 0.3889, 0.147],mid:[0.1538, 0.1215, 0.0459],flop:[0.0369, 0.0292, 0.011],metal:0.85,rough:0.28,cc:0.006},
+  {id:'tw_pine',name:'TeckWrap Gloss Deep Pine（CPX434）',short:'TW Deep Pine',dot:'#3d4a2a',face:[0.112, 0.1643, 0.0556],mid:[0.035, 0.0514, 0.0174],flop:[0.0084, 0.0123, 0.0042],metal:0.85,rough:0.28,cc:0.006},
+  {id:'tw_lustrous',name:'TeckWrap Gloss Lustrous Silver（CPX407）',short:'TW Lustrous Silver',dot:'#6e6866',face:[0.3742, 0.3322, 0.3189],mid:[0.1169, 0.1038, 0.0997],flop:[0.0281, 0.0249, 0.0239],metal:0.85,rough:0.28,cc:0.006},
+  {id:'tw_pewter',name:'TeckWrap Satin Pewter Silver（CPX464M）',short:'TW Satin Pewter',dot:'#7a7b7d',face:[0.4671, 0.4754, 0.4922],mid:[0.146, 0.1486, 0.1538],flop:[0.035, 0.0357, 0.0369],metal:0.85,rough:0.45,cc:0.45},
+  {id:'tw_cobalt',name:'TeckWrap Gloss Cobalt Blue（CPX430）',short:'TW Cobalt Blue',dot:'#163a7a',face:[0.0193, 0.1015, 0.4671],mid:[0.006, 0.0317, 0.146],flop:[0.0014, 0.0076, 0.035],metal:0.85,rough:0.28,cc:0.006},
+  {id:'tw_sapphire',name:'TeckWrap Deep Gloss Sapphire Blue（CPX501）',short:'TW Sapphire Blue',dot:'#1c2a8a',face:[0.0279, 0.0556, 0.61],mid:[0.0087, 0.0174, 0.1906],flop:[0.0021, 0.0042, 0.0457],metal:0.85,rough:0.28,cc:0.006},
+  {id:'xp_yellow',name:'XPEL COLOR Yellow',short:'XPEL Yellow',dot:'#f2b51e',face:[0.8879, 0.4621, 0.013],mid:[0.7281, 0.3789, 0.0106],flop:[0.444, 0.231, 0.0065],metal:0.05,rough:0.3,cc:0.006},
+  {id:'al_acid',name:'ALUKO Glossy Acid Green（ZM-SJCL-029）※色味は推定',short:'ALUKO Acid Green',dot:'#9acd32',face:[0.3231, 0.6105, 0.0319],mid:[0.265, 0.5006, 0.0262],flop:[0.1616, 0.3052, 0.0159],metal:0.05,rough:0.3,cc:0.006},
+  {id:'tw_mercury',name:'TeckWrap Gloss Mercury Silver（CPX428）',short:'TW Mercury Silver',dot:'#b0afab',face:[1.0, 1.0, 0.9774],mid:[0.3256, 0.3215, 0.3054],flop:[0.0781, 0.0772, 0.0733],metal:0.85,rough:0.28,cc:0.006},
+  {id:'tw_bronze',name:'TeckWrap Satin Bronze Dust（CPX475M）',short:'TW Bronze Dust',dot:'#4a3a22',face:[0.1643, 0.1015, 0.0384],mid:[0.0514, 0.0317, 0.012],flop:[0.0123, 0.0076, 0.0029],metal:0.85,rough:0.45,cc:0.45},
+  {id:'m3_umbra',name:'3M PWF Gloss Umbra Rosso（PWF-GP263）',short:'3M Umbra Rosso',dot:'#6e0d14',face:[0.3742, 0.0097, 0.0168],mid:[0.1169, 0.003, 0.0052],flop:[0.0281, 0.0007, 0.0013],metal:0.85,rough:0.28,cc:0.006}
+];
+function makeU(){return {cFace:{value:new THREE.Vector3()},cMid:{value:new THREE.Vector3()},cFlop:{value:new THREE.Vector3()},uGlit:{value:0},uGC:{value:new THREE.Vector3(0.06,0.32,1.0)}}}
+function applyU(U,P){U.cFace.value.set(...P.face);U.cMid.value.set(...P.mid);U.cFlop.value.set(...P.flop);U.uGlit.value=P.glit?1:0;U.uGC.value.set(...(P.gc||[0.06,0.32,1.0]))}
+const PU=makeU();
+const paintMats=[];let curPaint=PAINTS[0],bodyMatte=false;
+function matte(m){m.roughness=Math.max(m.roughness,0.45);if(m.clearcoat>0)m.clearcoatRoughness=Math.max(m.clearcoatRoughness,0.45);return m}
+function setBodyMatte(on){bodyMatte=on;setPaint(curPaint.id);document.querySelectorAll('#paints button[data-fin]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fin==='matte')===on))}
+function setPaint(id){
+  const P=PAINTS.find(p=>p.id===id);if(!P)return;curPaint=P;
+  PU.cFace.value.set(...P.face);PU.cMid.value.set(...P.mid);PU.cFlop.value.set(...P.flop);PU.uGlit.value=P.glit?1:0;PU.uGC.value.set(...(P.gc||[0.06,0.32,1.0]));
+  paintMats.forEach(m=>{m.metalness=P.metal;m.roughness=P.rough;m.clearcoatRoughness=P.cc;if(bodyMatte||m.userData.matte)matte(m)});
+  document.querySelectorAll('#paints button[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+}
+function paintMaterial(U=PU,P=curPaint){
+  const m=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:P.metal,roughness:P.rough,clearcoat:1,clearcoatRoughness:P.cc,envMapIntensity:1});
+  if(U===PU){paintMats.push(m);if(bodyMatte)matte(m)}const PU_=U;
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.cFace=PU_.cFace;sh.uniforms.cMid=PU_.cMid;sh.uniforms.cFlop=PU_.cFlop;sh.uniforms.uGlit=PU_.uGlit;sh.uniforms.uGC=PU_.uGC;
+    sh.vertexShader='varying vec3 vGlitPos;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGlitPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <output_fragment>',
+`if(uGlit>0.5){vec3 gc=floor(vGlitPos*520.);float h=fract(sin(dot(gc,vec3(12.9898,78.233,37.719)))*43758.5453);
+if(h>0.945){vec3 rw=vec3(fract(h*91.7),fract(h*53.3),fract(h*17.1))-0.5;
+vec3 rd=normalize(normalize(normal)*1.1+mat3(viewMatrix)*rw*1.6);
+float s=pow(max(dot(rd,normalize(vViewPosition)),0.),48.);
+outgoingLight+=uGC*s*3.4;}}
+#include <output_fragment>`);
+    sh.fragmentShader='uniform vec3 cFace;uniform vec3 cMid;uniform vec3 cFlop;uniform float uGlit;uniform vec3 uGC;varying vec3 vGlitPos;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',
+`#include <normal_fragment_maps>
+{float f=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.);
+float t=pow(1.-f,1.25);
+vec3 pc=t<0.4?mix(cFace,cMid,t/0.4):mix(cMid,cFlop,(t-0.4)/0.6);
+if(!gl_FrontFacing)pc=vec3(0.006);diffuseColor.rgb=pc;}`);
+  };
+  return m;
+}
+
+function carbonMaterial(gloss){
+  const m=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0.0,roughness:gloss?0.32:0.55,clearcoat:gloss?0.55:0,clearcoatRoughness:0.05,envMapIntensity:0.5});
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader='varying vec3 vCPos;varying vec3 vCN;\n'+sh.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvCPos=(modelMatrix*vec4(transformed,1.0)).xyz;')
+      .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvCN=normalize(mat3(modelMatrix)*objectNormal);');
+    sh.fragmentShader='varying vec3 vCPos;varying vec3 vCN;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+`#include <color_fragment>
+{vec3 n=abs(normalize(vCN));vec2 uv;vec3 tA;vec3 tB;
+if(n.y>n.x&&n.y>n.z){uv=vCPos.xz;tA=vec3(1.,0.,0.);tB=vec3(0.,0.,1.);}
+else if(n.x>n.z){uv=vCPos.zy;tA=vec3(0.,0.,1.);tB=vec3(0.,1.,0.);}
+else{uv=vCPos.xy;tA=vec3(1.,0.,0.);tB=vec3(0.,1.,0.);}
+uv/=0.006;vec2 c=floor(uv);vec2 f=fract(uv);
+bool hor=mod(c.x+c.y,4.0)<2.0;
+vec3 V=normalize(cameraPosition-vCPos);
+float an=abs(dot(V,hor?tA:tB));
+float fib=0.72+0.28*sin((hor?f.y:f.x)*3.14159);
+float lum=mix(0.008,0.055,an)*fib;
+float aa=clamp(max(fwidth(uv.x),fwidth(uv.y))*1.2-0.4,0.,1.);
+lum=mix(lum,0.024,aa);
+diffuseColor.rgb=vec3(lum*0.96,lum,lum*1.06);}`);
+  };
+  return m;
+}
+const PARTOPTS=[
+  {id:'none',name:'なし',short:'なし',dot:'transparent'},
+  {id:'carbon_g',name:'カーボン調（艶あり）',short:'カーボン艶あり',dot:'repeating-linear-gradient(45deg,#0b0b0c 0 3px,#3a3b3e 3px 6px)'},
+  {id:'carbon_m',name:'カーボン調（艶消し）',short:'カーボン艶消し',dot:'repeating-linear-gradient(45deg,#151516 0 3px,#2a2a2c 3px 6px)'},
+  {id:'gloss',name:'グロスブラック',short:'グロスブラック',dot:'#050506'},
+  {id:'copper',name:'マットカッパー',short:'カッパー',dot:'#b0603a'},
+  {id:'body',name:'ボディ同色',short:'ボディ同色',dot:'conic-gradient(#55585c,#2ab0c4,#3a2f9a,#55585c)'},
+  ...PAINTS.map(p=>({id:'p:'+p.id,name:p.short||p.name,short:p.short||p.name,dot:p.dot}))
+];
+const parts={
+  lip:{row:'lipRow',label:'フロント',cur:'carbon_g',type:'new',cache:{},kinds:{new:[],csr:[],mx:[]},fixed:{new:[],csr:[],mx:[]},
+       types:[{id:'new',name:'専用リップ'},{id:'csr',name:'CSR CSL375'},{id:'mx',name:'Maxton V.3'},{id:'off',name:'なし'}]},
+  skirt:{row:'skirtRow',label:'サイド',cur:'carbon_g',type:'md',cache:{},kinds:{md:[],mx:[]},fixed:{md:[],mx:[]},
+       types:[{id:'md',name:'Motordrome'},{id:'mx',name:'Maxton V.3'},{id:'off',name:'なし'}]},
+  diff:{row:'diffRow',label:'リア',cur:'carbon_g',type:'apex',cache:{},kinds:{apex:[],mx:[]},fixed:{apex:[],mx:[]},
+       types:[{id:'apex',name:'Apex Aero RV-AAD-026'},{id:'mx',name:'Maxton Street PRO'},{id:'off',name:'なし'}]},
+  trunk:{row:'trunkRow',label:'トランク',cur:'carbon_g',type:'lip',cache:{},kinds:{lip:[]},fixed:{lip:[]},
+       types:[{id:'lip',name:'リップ型'},{id:'off',name:'なし'}]}
+};
+function partMat(g,id){
+  const G=parts[g];if(G.cache[id])return G.cache[id];let m;
+  if(id==='carbon_g')m=carbonMaterial(true);
+  else if(id==='carbon_m')m=carbonMaterial(false);
+  else if(id==='gloss')m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0.006,0.006,0.007),metalness:0,roughness:0.08,clearcoat:1,clearcoatRoughness:0.03});
+  else if(id==='copper')m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0.50,0.22,0.11),metalness:0.75,roughness:0.42});
+  else if(id==='body')m=paintMaterial(PU,curPaint);
+  else{const P=PAINTS.find(p=>'p:'+p.id===id.replace('|m',''));const U=makeU();applyU(U,P);m=paintMaterial(U,P);if(id.endsWith('|m'))matte(m)}
+  return G.cache[id]=ao(m);
+}
+function setPart(g,id){
+  const G=parts[g];G.cur=id;G.frz=false;
+  for(const k in G.kinds){
+    const on=G.type===k;
+    G.kinds[k].forEach(o=>{o.visible=on;if(on)o.material=partMat(g,id)});
+    G.fixed[k].forEach(o=>o.visible=on);
+  }
+  document.querySelectorAll('#'+G.row+' button[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id.replace('|m','')));
+  applyEnvK();
+}
+function setType(g,t){
+  const z=parts[g].frz;parts[g].type=t;setPart(g,parts[g].cur);parts[g].frz=z;
+  document.querySelectorAll('#'+parts[g].row+' button[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===t));
+}
+for(const g of Object.keys(parts)){
+  const G=parts[g],el=document.getElementById(G.row);
+  const opts=PARTOPTS.filter(o=>o.id!=='none');
+  const types=G.types.map(t=>`<button class="chip type" data-type="${t.id}" aria-pressed="${t.id===G.type}">${t.name}</button>`).join('')+'<span class="sep"></span>';
+  el.innerHTML='<span class="rowlab">'+G.label+'</span>'+types+opts.map(o=>`<button class="chip" data-id="${o.id}" aria-pressed="false"><span class="dot" style="background:${o.dot}"></span><span class="lf">${o.name}</span><span class="ls">${o.short}</span></button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.type)setType(g,b.dataset.type);else setPart(g,b.dataset.id)});
+}
+// 細部：部品ごとに色と仕上げを選ぶ。std は Blender で決めた元の色
+const DET=[
+  {id:'ring',name:'リング',mat:'EXT_DarkRings',std:['ダーククローム','#24262a']},
+  {id:'mirror',name:'ミラー',mat:'RL_P_Mirror',std:['グロスブラック','#050506']},
+  {id:'roof',name:'ルーフ',mat:'EXT_RoofBlack',std:['ブラック','#0b0b0c']},
+  {id:'trim',name:'窓枠',mat:'EXT_AnodisedAlu',std:['アルミ','#a9acb0']},
+  {id:'handle',name:'ドアハンドル',mat:'RL_P_Handle',std:null},
+  {id:'badge',name:'A3の文字',mat:'RL_P_Badge',std:['グロスブラック','#050506']},
+  {id:'grille',name:'グリル',mat:'RL_GrilleBlack',std:['ブラック','#0c0c0d']},
+  {id:'caliper',name:'キャリパー',mat:'RL_Caliper',std:['ダークグレー','#3a3b3d'],extra:'red'}
+].concat([['bonnet','ボンネット'],['fbumper','フロントバンパー'],['fender','フェンダー'],['door','ドア'],['quarter','リアフェンダーとピラー'],['trunk','トランク'],['rbumper','リアバンパー'],['sill','サイドシル']].map(a=>({id:a[0],name:a[1],mat:'PAINT_'+a[0],std:null,panel:1}))).map(d=>({...d,mesh:[],cur:d.std?'std':'body',matte:false}));
+let curDet=DET[0],curPan=null;const DETC={};
+const SILVER={id:'silver',name:'クロームシルバー',short:'シルバー',dot:'linear-gradient(135deg,#f4f4f5,#9b9ea3)'},RED={id:'red',name:'レッド',short:'レッド',dot:'#c3121a'};
+function detOpts(d){
+  const base=PARTOPTS.filter(o=>o.id!=='none'&&!(o.id==='gloss'&&d.std&&d.std[0]==='グロスブラック'));
+  if(d.panel)return [{id:'body',name:'車体全体と同じ',short:'全体と同じ',dot:'conic-gradient(#55585c,#2ab0c4,#3a2f9a,#55585c)'},...base.filter(o=>o.id!=='body'),SILVER];
+  return [...(d.std?[{id:'std',name:d.std[0]+'（標準）',short:d.std[0],dot:d.std[1]}]:[]),...(d.extra?[RED]:[]),SILVER,...base];
+}
+function detMat(d){
+  const id=d.cur,k=(id==='std'?d.id+':':'')+id+(d.matte?'|m':'');if(DETC[k])return DETC[k];let m;const C=(r,g,b)=>new THREE.Color(r,g,b);
+  if(id==='std'){const a=d.src;if(!d.matte)return DETC[k]=ao(a);m=new THREE.MeshPhysicalMaterial({color:a.color.clone(),metalness:a.metalness,roughness:a.roughness,clearcoat:a.clearcoat||0,clearcoatRoughness:a.clearcoatRoughness||0})}
+  else if(id==='silver')m=new THREE.MeshPhysicalMaterial({color:C(0.80,0.81,0.82),metalness:1,roughness:0.10});
+  else if(id==='red')m=new THREE.MeshPhysicalMaterial({color:C(0.50,0.008,0.012),metalness:0,roughness:0.30,clearcoat:1,clearcoatRoughness:0.04});
+  else if(id==='carbon_g'||id==='carbon_m')m=carbonMaterial(id==='carbon_g');
+  else if(id==='gloss')m=new THREE.MeshPhysicalMaterial({color:C(0.006,0.006,0.007),metalness:0,roughness:0.08,clearcoat:1,clearcoatRoughness:0.03});
+  else if(id==='copper')m=new THREE.MeshPhysicalMaterial({color:C(0.50,0.22,0.11),metalness:0.75,roughness:0.42});
+  else if(id==='body')m=paintMaterial(PU,curPaint);
+  else{const P=PAINTS.find(p=>'p:'+p.id===id),U=makeU();applyU(U,P);m=paintMaterial(U,P)}
+  if(d.matte){m.userData.matte=1;matte(m)}
+  return DETC[k]=ao(m);
+}
+function setDet(d,id,mt){
+  if(id)d.cur=id;if(mt!==undefined)d.matte=mt;if(id||mt!==undefined)d.frz=null;
+  if(d.src){const m=detMat(d);d.mesh.forEach(o=>o.material=m)}
+  if(d===curDet)markDet(detRow,d);if(d===curPan)markDet(panRow,d);applyEnvK();
+}
+const [detRow,detPart,panRow,panPart]=['detRow','detPart','panRow','panPart'].map(i=>document.getElementById(i));
+function markDet(row,d){
+  row.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===d.cur));
+  row.querySelectorAll('[data-fin]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fin==='matte')===d.matte));
+}
+function fillDet(row,part,d){
+  part.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===(d?d.id:panMode)));if(!d)return;
+  row.innerHTML='<button class="chip type" data-fin="std">標準の仕上げ</button><button class="chip type" data-fin="matte">マットPPF</button><span class="sep"></span>'+
+   detOpts(d).map(o=>`<button class="chip" data-id="${o.id}"><span class="dot" style="background:${o.dot}"></span><span class="lf">${o.name}</span><span class="ls">${o.short}</span></button>`).join('');
+  row.scrollLeft=0;markDet(row,d);
+}
+// 塗る範囲。all：全パネルとボディ同色のパーツ / rest：色を変えたパネルとパーツは今の色のまま残す
+let panMode='all';
+function freezeParts(){
+  const id='p:'+curPaint.id;
+  SMALLS.forEach(d=>{if(d.cur!=='body')return;const m=d.matte;setDet(d,id,m||bodyMatte);d.frz={m}});
+  for(const g in parts)if(parts[g].cur==='body'){setPart(g,id+(bodyMatte?'|m':''));parts[g].frz=true}
+}
+function thawParts(){
+  SMALLS.forEach(d=>{if(d.frz)setDet(d,'body',d.frz.m)});
+  for(const g in parts)if(parts[g].frz)setPart(g,'body');
+}
+function paintBody(id){
+  if(panMode==='rest')freezeParts();else{thawParts();PANELS.forEach(d=>setDet(d,'body',false))}
+  setPaint(id);
+}
+function finishBody(on){
+  if(panMode==='rest')freezeParts();else{thawParts();PANELS.forEach(d=>setDet(d,null,d.cur==='body'?false:on))}
+  setBodyMatte(on);
+}
+const showPan=()=>{document.getElementById('paints').hidden=!!curPan;panRow.hidden=!curPan};
+const resetDet=L=>L.forEach(d=>setDet(d,d.std?'std':'body',false));
+const PANELS=DET.filter(d=>d.panel),SMALLS=DET.filter(d=>!d.panel);
+const partBtns=L=>L.map(d=>`<button data-p="${d.id}">${d.name}</button>`).join('');
+detPart.innerHTML=partBtns(SMALLS)+'<span class="sep"></span><button id="detReset">細部をすべて標準に戻す</button>';
+panPart.innerHTML='<button data-p="all" title="色を変えたパネルも含めて全部塗る">車体全体</button><button data-p="rest" title="色を変えたパネルと、ミラーなどのパーツは今の色のまま残す">パーツ以外全体</button>'+partBtns(PANELS)+'<span class="sep"></span><button id="panReset">パネルをすべて全体の色に戻す</button>';
+detPart.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id)return resetDet(SMALLS);curDet=DET.find(d=>d.id===b.dataset.p);fillDet(detRow,detPart,curDet)});
+panPart.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id)return resetDet(PANELS);curPan=PANELS.find(d=>d.id===b.dataset.p)||null;if(!curPan)panMode=b.dataset.p;fillDet(panRow,panPart,curPan);showPan()});
+const rowClick=get=>e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fin)setDet(get(),null,b.dataset.fin==='matte');else setDet(get(),b.dataset.id)};
+detRow.addEventListener('click',rowClick(()=>curDet));panRow.addEventListener('click',rowClick(()=>curPan));
+fillDet(detRow,detPart,curDet);fillDet(panRow,panPart,null);
+// ホイール：純正 / TE37（色違い）
+const WHEEL={type:'te37',color:'gun',stock:[],te:[],teBody:[],cache:{}};
+const WCOLORS=[
+  {id:'gun',name:'ダイヤモンドダークガンメタ',short:'ガンメタ',dot:'#3a3d42',c:[0.115,0.118,0.125],m:0.9,r:0.34},
+  {id:'bronze',name:'ブロンズ',short:'ブロンズ',dot:'#8a6a3c',c:[0.42,0.30,0.14],m:1.0,r:0.32},
+  {id:'black',name:'マットブラック',short:'ブラック',dot:'#141416',c:[0.03,0.03,0.032],m:0.3,r:0.55},
+  {id:'white',name:'ダッシュホワイト',short:'ホワイト',dot:'#e8e8e6',c:[0.80,0.80,0.79],m:0.0,r:0.35}
+];
+function wheelMat(id){if(WHEEL.cache[id])return WHEEL.cache[id];const W=WCOLORS.find(w=>w.id===id);
+  return WHEEL.cache[id]=ao(new THREE.MeshPhysicalMaterial({color:new THREE.Color(...W.c),metalness:W.m,roughness:W.r,clearcoat:id==='black'?0:0.5,clearcoatRoughness:0.08}))}
+function setWheel(type,color){
+  if(type)WHEEL.type=type;if(color)WHEEL.color=color;
+  const te=WHEEL.type==='te37';
+  WHEEL.stock.forEach(o=>o.visible=!te);WHEEL.te.forEach(o=>o.visible=te);
+  WHEEL.teBody.forEach(o=>o.material=wheelMat(WHEEL.color));
+  document.querySelectorAll('#wheelRow button[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===WHEEL.type));
+  document.querySelectorAll('#wheelRow button[data-id]').forEach(b=>{b.setAttribute('aria-pressed',te&&b.dataset.id===WHEEL.color);b.disabled=!te;b.style.opacity=te?1:.45});
+  applyEnvK();
+}
+{const el=document.getElementById('wheelRow');
+ el.innerHTML='<span class="rowlab">ホイール</span><button class="chip type" data-type="stock">純正</button><button class="chip type" data-type="te37">TE37 19インチ</button><span class="sep"></span>'+
+  WCOLORS.map(w=>`<button class="chip" data-id="${w.id}"><span class="dot" style="background:${w.dot}"></span><span class="lf">${w.name}</span><span class="ls">${w.short}</span></button>`).join('');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.type)setWheel(b.dataset.type);else setWheel(null,b.dataset.id)});}
+const CAB=[[0.35, 1.12, -0.25], [0.236, 0.974, 0.321]];
+const views={front:[2.4,1.1,5.6],side:[6.4,1.0,0.2],rear:[-2.6,1.4,-5.6]};
+let fitK=1;
+function goView(k){
+  if(k==='cabin'){controls.autoRotate=false;spin.setAttribute('aria-pressed','false');const o=carRoot?carRoot.position:HOME;camera.position.set(o.x+CAB[0][0],CAB[0][1],o.z+CAB[0][2]);controls.target.set(o.x+CAB[1][0],CAB[1][1],o.z+CAB[1][2]);controls.update();return}
+  const p=views[k].map(v=>v*fitK);camera.position.set(...p);controls.target.set(0,0.6,0);controls.update()}
+goView('front');
+
+const bar=document.getElementById('loadBar'),loadText=document.getElementById('loadText'),err=document.getElementById('err');
+async function fetchB64(url,onProg){
+  const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+  const total=+r.headers.get('content-length')||0;let txt;
+  if(total&&r.body&&onProg){const rd=r.body.getReader();const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(got/total)}txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer())}else{txt=await r.text()}
+  const bin=atob(txt.trim());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
+}
+// モデルは gzip した GLB を base64 で分割したもの。順に読み込んで結合する
+const MODEL=['data/car_0.txt','data/car_1.txt'];
+async function loadModel(){
+  let txt='';
+  for(let i=0;i<MODEL.length;i++){const r=await fetch(MODEL[i]);if(!r.ok)throw new Error(MODEL[i]+' '+r.status);txt+=(await r.text()).trim();bar.style.width=((i+1)/MODEL.length*90).toFixed(0)+'%'}
+  if(!self.DecompressionStream)throw new Error('このブラウザは古いため3Dを表示できません。「レンダー画像」はご覧いただけます。');
+  const bin=atob(txt);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const glb=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return new Promise((ok,ng)=>new THREE.GLTFLoader().parse(glb,'',ok,ng));
+}
+const plain=(o,mn)=>{ao(o.material);if(mn==='FL_TailChevron'){o.material.emissive.setRGB(1,0,0.012);o.material.emissiveIntensity=1.3}};
+loadModel().then(g=>{
+  const car=g.scene,glass={},paint=ao(paintMaterial());
+  car.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&!p.userData.g)p=p.parent;
+    const [k,t]=(p?p.userData.g:'base').split('_'),mn=o.material.name;
+    o.castShadow=o.receiveShadow=true;
+    if(GLASS[mn]){o.material=glass[mn]=glass[mn]||glassMaterial(...GLASS[mn]);o.material.name=mn;o.castShadow=false;o.renderOrder=2}
+    else if(mn==='car_paint')o.material=paint;
+    else if(k==='base'||k==='ring'){const d=DET.find(d=>d.mat===mn);if(d){d.src=d.src||o.material;d.mesh.push(o)}else plain(o,mn)}
+    else plain(o,mn);
+    if(k==='wh'){if(t==='stock')WHEEL.stock.push(o);else{WHEEL.te.push(o);if(mn==='W_Gunmetal')WHEEL.teBody.push(o)}}
+    else if(parts[k])(mn==='AERO_GlossBlack'?parts[k].kinds:parts[k].fixed)[t].push(o)});
+  for(const k of Object.keys(parts))setType(k,parts[k].type);
+  setWheel();DET.forEach(d=>setDet(d));
+  const box=new THREE.Box3().setFromObject(car);const c=box.getCenter(new THREE.Vector3());
+  car.position.x-=c.x;car.position.z-=c.z;
+  shadow.position.x=car.position.x;shadow.position.z=car.position.z;carRoot=car;applyEnvK();
+  scene.add(car);
+  document.getElementById('load').hidden=true;
+}).catch(e=>{loadText.textContent='読み込みに失敗しました';err.textContent=String(e&&e.message||e)});
+
+const cache={};const rgbe=new THREE.RGBELoader();
+const lightsEl=document.getElementById('lights'),note=document.getElementById('lightNote');
+lightsEl.innerHTML='<span class="rowlab">照明</span>'+LIGHTS.map(l=>`<button class="chip" data-id="${l.id}" aria-pressed="false"><span class="dot" style="background:${l.dot}"></span><span class="lf">${l.name}</span><span class="ls">${l.short}</span></button>`).join('');
+function setLight(id){
+  const L=LIGHTS.find(l=>l.id===id);if(!L)return;
+  lightsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  note.textContent=L.note;
+  const apply=t=>{scene.environment=t.env;renderer.toneMappingExposure=L.exp;groundMat.color.set(L.ground);
+    if(L.night){scene.background=new THREE.Color(L.night.bg);ENVK=L.night.envK;spot.color.set(L.night.color);spot.intensity=L.night.I;shadow.material.opacity=0.35}
+    else{scene.background=t.tex;ENVK=1;spot.intensity=0;shadow.material.opacity=L.sun?0.85:1}
+    const show=!!(L.bg&&t.bg);dome.visible=catcher.visible=show;ground.visible=!show;if(show){DOME.tex.value=t.bg;scene.background=null}
+    sun.visible=!!L.sun;if(L.sun){sun.color.set(L.sun.color);sun.intensity=L.sun.I;sun.position.copy(t.dir).multiplyScalar(12)}
+    spot.visible=!!L.night;applyEnvK()};
+  if(cache[id])return apply(cache[id]);
+  note.textContent='照明を読み込み中…';
+  fetchB64(L.file).then(buf=>{
+    const d=rgbe.parse(buf);
+    // 太陽は別光源で再現するので、環境側の輝度に上限を付けて白飛びを防ぐ（半精度の正数は整数のまま大小比較できる）
+    const dir=L.sun?sunDir(d):null;if(L.sun){const top=THREE.DataUtils.toHalfFloat(6);for(let i=0;i<d.data.length;i++)if(i%4!==3&&d.data[i]>top)d.data[i]=top}
+    const tex=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);
+    tex.encoding=THREE.LinearEncoding;tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=false;tex.flipY=true;tex.needsUpdate=true;
+    tex.mapping=THREE.EquirectangularReflectionMapping;
+    const env=pmrem.fromEquirectangular(tex).texture;cache[id]={tex,env,dir};
+    if(L.bg)new THREE.TextureLoader().load(L.bg,b=>{b.minFilter=THREE.LinearFilter;b.generateMipmaps=false;b.wrapS=THREE.RepeatWrapping;cache[id].bg=b;if(lightsEl.querySelector('[aria-pressed=true]')?.dataset.id===id)apply(cache[id])});
+    if(lightsEl.querySelector('[aria-pressed=true]')?.dataset.id===id){apply(cache[id]);note.textContent=L.note}
+  }).catch(()=>{note.textContent='照明の読み込みに失敗しました'});
+}
+lightsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLight(b.dataset.id)});
+setLight('sunny');
+
+const paintsEl=document.getElementById('paints');
+paintsEl.innerHTML='<span class="rowlab">ボディ</span><button class="chip type" data-fin="std" aria-pressed="true">標準の仕上げ</button><button class="chip type" data-fin="matte" aria-pressed="false">マットPPF</button><span class="sep"></span>'+PAINTS.map(p=>`<button class="chip" data-id="${p.id}" aria-pressed="false"><span class="dot" style="background:${p.dot}"></span><span class="lf">${p.name}</span><span class="ls">${p.short}</span></button>`).join('');
+paintsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fin)finishBody(b.dataset.fin==='matte');else paintBody(b.dataset.id)});
+setPaint('daytona');
+const TABS=[['paints','ボディ','panPart','panRow'],['lipRow','フロント'],['skirtRow','サイド'],['diffRow','リア'],['trunkRow','トランク'],['detRow','リング・ミラーなど','detPart'],['wheelRow','ホイール'],['lights','照明']];
+const tabsEl=document.getElementById('tabs');
+tabsEl.innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+const openTab=k=>{TABS.forEach(t=>t.forEach((id,i)=>{if(i!==1)document.getElementById(id).hidden=t[0]!==k}));lightNote.style.visibility=k==='lights'?'':'hidden';if(k==='paints')showPan();tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===k))};
+const lightNote=document.getElementById('lightNote');
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)openTab(b.dataset.t)});openTab('paints');
+document.querySelectorAll('#lipRow button[data-id],#skirtRow button[data-id],#diffRow button[data-id],#trunkRow button[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==='carbon_g'));
+const spin=document.getElementById('spin');
+spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.setAttribute('aria-pressed',controls.autoRotate)};
+['front','side','rear','cabin'].forEach(k=>document.getElementById('v-'+k).onclick=()=>goView(k));
+renderer.domElement.addEventListener('pointerdown',()=>{if(controls.autoRotate){controls.autoRotate=false;spin.setAttribute('aria-pressed','false')}});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){controls.autoRotate=false;spin.setAttribute('aria-pressed','false')}
+
+const topEl=document.querySelector('.top'),botEl=document.querySelector('.bottom'),credit=document.getElementById('credit');
+let first=true;
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);const a=w/h;camera.aspect=a;camera.fov=w<600?40:32;
+  const avail=Math.max(h*0.35,h-topEl.offsetHeight-botEl.offsetHeight);
+  const k=(a<1.25?Math.min(1.8,1.25/a*1.05):1)*Math.min(1.7,Math.max(1,h/avail*0.66));
+  if(k!==fitK){camera.position.multiplyScalar(k/fitK);fitK=k}
+  controls.maxDistance=14*fitK;
+  const dy=Math.round((botEl.offsetHeight-topEl.offsetHeight)/2);
+  camera.setViewOffset(w,h,0,Math.max(0,dy),w,h);
+  camera.updateProjectionMatrix();
+  if(first){first=false;goView('front')}
+}
+const panelBtn=document.getElementById('panel');
+panelBtn.onclick=()=>{const c=document.body.classList.toggle('collapsed');panelBtn.setAttribute('aria-expanded',!c);panelBtn.querySelector('.lf').textContent=c?'パネルを開く':'パネルを閉じる';panelBtn.querySelector('.ls').textContent=c?'開く':'閉じる';resize()};
+// カーソル（ピンチの中点）に向かって拡大縮小
+const ray=new THREE.Raycaster(),tmpPlane=new THREE.Plane(),tmpV=new THREE.Vector3();
+function zoomAt(cx,cy,scale){
+  const r=renderer.domElement.getBoundingClientRect();
+  const ndc=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera);
+  let p=null;
+  if(carRoot){const h=ray.intersectObject(carRoot,true).find(x=>x.object.visible);if(h)p=h.point.clone();}
+  if(!p){camera.getWorldDirection(tmpV);tmpPlane.setFromNormalAndCoplanarPoint(tmpV,controls.target);p=ray.ray.intersectPlane(tmpPlane,new THREE.Vector3())||controls.target.clone();}
+  const d=camera.position.distanceTo(controls.target);
+  const nd=THREE.MathUtils.clamp(d*scale,controls.minDistance*1.01,controls.maxDistance);
+  const s=nd/d;if(Math.abs(s-1)<1e-4)return;
+  if(s>1){p.lerp(HOME,0.5);}
+  camera.position.sub(p).multiplyScalar(s).add(p);
+  controls.target.sub(p).multiplyScalar(s).add(p);
+  if(s>1&&nd>controls.maxDistance*0.6){const old=controls.target.clone();controls.target.lerp(HOME,0.25);camera.position.add(controls.target.clone().sub(old));}
+  controls.target.x=THREE.MathUtils.clamp(controls.target.x,-2.2,2.2);controls.target.z=THREE.MathUtils.clamp(controls.target.z,-2.8,2.8);controls.target.y=THREE.MathUtils.clamp(controls.target.y,0.1,1.5);
+  controls.update();
+}
+controls.minDistance=0.5;
+renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();if(controls.autoRotate){controls.autoRotate=false;spin.setAttribute('aria-pressed','false')}
+  zoomAt(e.clientX,e.clientY,Math.exp(e.deltaY*(e.deltaMode===1?0.05:0.0015)))},{passive:false});
+let pinch=null;
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;pinch=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){const[a,b]=e.touches;const dd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(dd>0){zoomAt((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,pinch/dd);pinch=dd}}},{passive:true});
+renderer.domElement.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null},{passive:true});
+const SHOTS=[['outdoor_f34w','屋外・フロント'],['outdoor_r34w','屋外・リア'],['outdoor_side','屋外・真横'],['studio_f34w','スタジオ'],['detail_corner','ライトとバンパー'],['detail_wheel','ホイールとブレーキ'],['detail_int','車内']];
+const gal=document.getElementById('gal'),track=document.getElementById('track'),shots=document.getElementById('shots');
+shots.onclick=()=>{if(!track.childElementCount)track.innerHTML=SHOTS.map((a,i)=>`<figure><img src="images/${a[0]}.jpg" alt="${a[1]}" ${i>1?'loading="lazy"':''}><figcaption>${a[1]}（${i+1}/${SHOTS.length}）</figcaption></figure>`).join('');gal.hidden=false;track.focus()};
+const closeGal=()=>{gal.hidden=true;shots.focus()};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const step=d=>{const n=Math.max(0,Math.min(SHOTS.length-1,Math.round(track.scrollLeft/track.clientWidth)+d));track.scrollTo({left:n*track.clientWidth,behavior:calm?'auto':'smooth'})};
+document.getElementById('g-prev').onclick=()=>step(-1);document.getElementById('g-next').onclick=()=>step(1);document.getElementById('g-close').onclick=closeGal;
+addEventListener('keydown',e=>{if(gal.hidden)return;if(e.key==='Escape')closeGal();else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+const ro=new ResizeObserver(resize);ro.observe(topEl);ro.observe(stage);ro.observe(botEl);resize();
+renderer.setAnimationLoop(()=>{if(!gal.hidden)return;controls.update();renderer.render(scene,camera)});
+}
+</script>
+
+</body></html>
