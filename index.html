@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>回して見る車の3Dモデル</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ブラウザで回して見られる車の3Dモデル集。色替え、照明の切り替え、車内視点に対応。">
+<meta property="og:title" content="回して見る車の3Dモデル">
+<meta property="og:description" content="ブラウザで回して見られる車の3Dモデル集。色替え、照明の切り替え、車内視点に対応。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://selo-git.github.io/car-viewer/">
+<meta property="og:image" content="https://selo-git.github.io/car-viewer/fuga/images/outdoor_f34.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121417;--ink:#f1f3f5;--mute:#b4bac1;--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans JP",system-ui,sans-serif;padding:max(28px,5vh) max(18px,5vw) 48px}
+main,header,footer{max-width:1180px;margin-inline:auto}
+h1{margin:0;font-size:clamp(24px,3.6vw,38px);line-height:1.25;letter-spacing:-.01em}
+header p{margin:.5em 0 0;color:var(--mute);max-width:44em}
+main{display:grid;gap:44px;margin-block:32px 44px}
+.car{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;color:inherit;text-decoration:none}
+.car img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:12px;background:#1b1e22}
+.name{font-size:clamp(18px,2.2vw,24px);font-weight:700;line-height:1.4}
+.year{align-self:center;color:var(--mute);font-size:14px}
+.text{grid-column:1/-1;color:#d5d9dd;font-size:15px;max-width:52em}
+.car:hover .name{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.car:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:6px}
+footer{border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:13.5px}
+footer a{color:#e6e9ec}
+@media(max-width:640px){.car{grid-template-columns:minmax(0,1fr)}main{gap:34px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>回して見る車の3Dモデル</h1>
+  <p>画像を選ぶと3D画面が開きます。指やマウスで回して、色や照明を変えたり、運転席に座ったりできます。最初の読み込みは1台あたり13MBほどです。</p>
+</header>
+<main>
+  <a class="car" href="fuga/">
+    <img src="fuga/images/outdoor_f34.jpg" alt="日産 フーガ 370GT 後期を斜め前から見た画像" width="1920" height="1080">
+    <span class="name">日産 フーガ 370GT 後期</span>
+    <span class="year">Y51型・2015年2月以降</span>
+    <span class="text">純正7色とラッピング・PPFへの塗り替え、部品ごとの色替え、照明の切り替え、右ハンドルの車内視点。</span>
+  </a>
+</main>
+<footer>個人の趣味の制作物で、各自動車メーカーとは関係ありません。土台にした3Dモデルの作者と利用条件は、各ページの「モデルの出典と注意」と<a href="https://github.com/selo-git/car-viewer#readme">リポジトリの説明</a>にあります。</footer>
+</body>
+</html>

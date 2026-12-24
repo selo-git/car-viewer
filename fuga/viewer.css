@@ -1,0 +1,88 @@
+/* 回転台に載せた実車を眺める画面。主役は 3D。地は濃い石墨色、文字は明るい灰白、選択中だけ白く反転 */
+:root{color-scheme:dark;--bg:#121417;--ink:#f1f3f5;--mute:#b4bac1;--panel:rgba(20,22,26,.84);--line:rgba(255,255,255,.16);--acc:#e5322d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Noto Sans JP",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#stage canvas:active{cursor:grabbing}
+.top{position:fixed;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 16px) max(3vw,16px,env(safe-area-inset-right,0px)) 0 max(3vw,16px,env(safe-area-inset-left,0px));pointer-events:none}
+.top::before{content:"";position:absolute;inset:0 0 -40px;background:linear-gradient(to bottom,rgba(10,12,14,.52),rgba(10,12,14,.24) 60%,rgba(10,12,14,0));z-index:-1}
+.top>*{pointer-events:auto}
+h1{margin:0;font-size:clamp(21px,2.9vw,34px);line-height:1.1;letter-spacing:-.01em;font-weight:700;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.sub{margin:6px 0 0;color:#dfe3e7;font-size:13.5px;max-width:40em;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.views{display:flex;gap:6px;flex-wrap:wrap}
+.bottom{position:fixed;inset:auto 0 0 0;padding:0 max(3vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(3vw,16px,env(safe-area-inset-left,0px));display:grid;gap:9px;pointer-events:none}
+.bottom>*{pointer-events:auto}
+.bottom::before{content:"";position:absolute;inset:-30px 0 0 0;background:linear-gradient(to top,rgba(13,14,17,.94) 0%,rgba(13,14,17,.80) 70%,rgba(13,14,17,0) 100%);z-index:-1;pointer-events:none}
+body.collapsed .bottom,body.collapsed .sub{display:none}
+/* 車内では視界を広く取るため、見る場所と照明だけを残す */
+body.incab .bottom>*:not(#cabRow):not(#lights){display:none!important}
+body.incab .bottom::before{background:linear-gradient(to top,rgba(13,14,17,.62),rgba(13,14,17,0))}
+body.incab #lights{display:flex!important}body.incab.collapsed .bottom{display:grid}body.incab.collapsed #lights{display:none!important}
+#panel .ic{display:inline-block;transition:transform .2s}
+body.collapsed #panel .ic{transform:rotate(180deg)}
+.row,.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:2px}
+.row,.tabs,.views{position:relative;z-index:0;isolation:isolate;touch-action:pan-x;overscroll-behavior-x:contain}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.row::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.row>*,.tabs>*{flex:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 15px;min-height:42px;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{border-color:rgba(255,255,255,.45)}
+button:focus-visible,.track:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+button:disabled{opacity:.42;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.38)}
+.tabs{gap:4px}
+.tabs button{background:none;border-color:transparent;font-weight:600;color:#d4d8dc}
+.tabs button[aria-pressed=true]{background:none;color:#fff;border-color:#fff}
+.parts button{border-radius:9px}
+.sep{width:1px;align-self:stretch;margin:4px;background:var(--line)}
+.lab{align-self:center;font-size:13px;color:var(--mute);padding-inline:4px 2px}
+button.type{border-style:dashed}button.type[aria-pressed=true]{border-style:solid}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#cdd2d7;font-size:13px}
+.meta a{color:#e6e9ec}
+details summary{cursor:pointer}
+#credit[open]{max-width:70em}
+#yearNote{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:4px 22px;max-width:980px;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#yearNote b{font-size:16px;line-height:1.35}
+#yearNote p{margin:0;color:#dfe3e7}
+#yearNote ul{margin:0;padding-inline-start:1.1em;columns:2;column-gap:26px;color:#dfe3e7}
+#yearNote li{break-inside:avoid}
+#load{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+#load .box{width:min(340px,74vw);text-align:center}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+#err{color:#ffb4b0}
+#gal{position:fixed;inset:0;z-index:5;background:#0b0c0e}
+.track{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track figure{flex:0 0 100%;margin:0;height:100%;scroll-snap-align:center;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 64px) 0 calc(env(safe-area-inset-bottom,0px) + 22px)}
+.track img{width:100%;height:100%;object-fit:contain;display:block}
+.track figcaption{text-align:center;font-size:15px;padding:0 64px}
+#g-prev,#g-next{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:48px;height:48px;padding:0;font-size:26px;line-height:1}
+#g-prev{left:max(12px,env(safe-area-inset-left,0px))}#g-next{right:max(12px,env(safe-area-inset-right,0px))}
+#g-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));min-height:44px}
+.ls{display:none}
+@media(max-width:760px){
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 10px);gap:8px}
+h1{font-size:19px}.sub{display:none}
+.views{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}
+.views button{flex:none;padding:7px 12px;font-size:13px}
+.bottom{gap:6px;padding-inline:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.row,.tabs{padding-inline:max(16px,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+.row button,.tabs button{padding:7px 12px;font-size:13px}
+.lf{display:none}.ls{display:inline}
+.meta{font-size:12px;padding:0 16px}
+#yearNote{grid-template-columns:minmax(0,1fr);padding:0 16px;font-size:13px}#yearNote ul{columns:1}
+#yearNote p{display:none}
+}
+@media(max-height:500px) and (orientation:landscape){
+.sub,#yearNote,#lightNote{display:none}h1{font-size:17px}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.bottom{gap:4px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+.row button,.views button,.tabs button{min-height:36px;padding:5px 10px;font-size:12.5px}
+.lf{display:none}.ls{display:inline}
+}
