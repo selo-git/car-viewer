@@ -1,6 +1,9 @@
 // 車種ごとの設定（build.py が書き出す）
 const CFG={
  "paintTone": 1.1,
+ "exp": {
+  "overcast": 0.8
+ },
  "year": "2001",
  "years": [
   {
@@ -2575,7 +2578,7 @@ const CFG={
   "data/car_0.txt",
   "data/car_1.txt"
  ],
- "bytes": 11660812
+ "bytes": 11796524
 };
 const IN={
  "lea": [

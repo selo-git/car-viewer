@@ -193,7 +193,7 @@ loadModel().then(g=>{
 const cache={},rgbe=new THREE.RGBELoader(),lightsEl=$('lights'),note=$('lightNote');lightsEl.innerHTML=LIGHTS.map(chip).join('');
 function setLight(id){const L=LIGHTS.find(l=>l.id===id);if(!L)return;lightsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));note.textContent=L.note;
   const cur=()=>lightsEl.querySelector('[aria-pressed=true]')?.dataset.id===id;
-  const apply=t=>{scene.environment=t.env;renderer.toneMappingExposure=L.exp;groundMat.color.set(L.ground);
+  const apply=t=>{scene.environment=t.env;renderer.toneMappingExposure=(CFG.exp&&CFG.exp[L.id])||L.exp;groundMat.color.set(L.ground);
     if(L.night){scene.background=new THREE.Color(L.night.bg);ENVK=L.night.envK;spot.color.set(L.night.color);spot.intensity=L.night.I;shadow.material.opacity=.35}else{scene.background=t.tex;ENVK=1;scene.backgroundBlurriness=L.blur??.35;scene.backgroundIntensity=L.back??1;spot.intensity=0;shadow.material.opacity=L.sun?.85:1}
     const show=!!(L.bg&&t.bg);dome.visible=catcher.visible=show;ground.visible=!show;if(show){DOME.value=t.bg;scene.background=null}
     sun.visible=!!L.sun;if(L.sun){sun.color.set(L.sun.color);sun.intensity=L.sun.I;sun.position.copy(t.dir).multiplyScalar(12)}spot.visible=!!L.night;setLamps(!!L.lamps);applyEnvK();if(cab)cabL.intensity=1.5*(ENVK<1?.12:1);dirty()};
