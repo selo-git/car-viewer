@@ -7,42 +7,32 @@ const CFG={
  "year": "2001",
  "years": [
   {
-   "id": "2000",
-   "name": "2000年5月〜　RS200 Z EDITION",
-   "tab": "2000年5月〜",
-   "short": "’00/5",
-   "dot": "#b9bcbf",
-   "sum": "前期型の顔。三本桟の銀のグリルに赤いエンブレム、橙色のウインカー。",
+   "id": "2000rs",
+   "era": "2000年5月〜",
+   "name": "2000年5月〜　RS200",
+   "tab": "RS200",
+   "short": "RS200",
+   "dot": "#f1f1ee",
+   "sum": "フォグランプと濃いガラスのない、素のRS200。",
    "pts": [
+    "フォグランプ: なし（黒い樹脂の蓋）",
+    "窓: 前後とも薄い色のガラス",
     "グリル: 銀の三本桟、赤い盾のエンブレム",
-    "ヘッドライト: 銀の内枠、橙色のウインカー",
-    "メーター: 中央が速度計、左が回転計",
-    "車内: ダッシュの帯・ステアリング・サイドブレーキが銀色",
-    "シート: 横うねの織物",
-    "オーディオ: 銀灰の板と大きな液晶"
+    "ホイール: 17インチアルミとLSDはこのグレードでも標準",
+    "ステアリング: 本革巻き",
+    "メーター: 中央が速度計、左が回転計"
    ],
    "show": [
     "yr:GP",
     "yr:GB",
     "yr:EE",
     "yr:LE",
-    "yr:FR",
     "cabin:B",
+    "yr:FN",
     "cabin:KB"
    ],
    "wheel": "std",
-   "color": "silver",
-   "colors": [
-    "white",
-    "pearl0",
-    "silver",
-    "black",
-    "dgray",
-    "redmica",
-    "bluemica",
-    "yellow",
-    "dgreen"
-   ],
+   "color": "white",
    "mats": {
     "BAND": "BAND_SV",
     "FRAME_EDGE": "FRAME_EDGE_SV",
@@ -54,42 +44,614 @@ const CFG={
     "PLATE": "PLATE_1"
    },
    "std": {
-    "grille": [
-     "シルバー",
-     "#c4c5c4"
-    ],
     "band": [
      "シルバー",
      "#a9abae"
+    ],
+    "grille": [
+     "シルバー",
+     "#c4c5c4"
     ]
-   }
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2000",
+   "era": "2000年5月〜",
+   "name": "2000年5月〜　RS200 Z EDITION",
+   "tab": "RS200 Z",
+   "short": "RS200 Z",
+   "dot": "#b9bcbf",
+   "sum": "前期型の顔。三本桟の銀のグリルに赤いエンブレム、橙色のウインカー。",
+   "pts": [
+    "グリル: 銀の三本桟、赤い盾のエンブレム",
+    "ヘッドライト: 銀の内枠、橙色のウインカー",
+    "後ろ半分の窓: 濃い色のガラス",
+    "メーター: 中央が速度計、左が回転計",
+    "車内: ダッシュの帯・ステアリング・サイドブレーキが銀色",
+    "シート: 横うねの織物"
+   ],
+   "show": [
+    "yr:GP",
+    "yr:GB",
+    "yr:EE",
+    "yr:LE",
+    "cabin:B",
+    "yr:FR",
+    "yr:FG",
+    "cabin:KB"
+   ],
+   "wheel": "std",
+   "color": "silver",
+   "mats": {
+    "BAND": "BAND_SV",
+    "FRAME_EDGE": "FRAME_EDGE_SV",
+    "WHEEL_ACC": "WHEEL_ACC_SV",
+    "SWBASE": "SWBASE_SV",
+    "DIAL_RING": "DIAL_RING_SV",
+    "BRAKE_GRIP": "BRAKE_GRIP_SV",
+    "SEAT_C": "SEAT_C_RB",
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "PLATE": "PLATE_1"
+   },
+   "std": {
+    "band": [
+     "シルバー",
+     "#a9abae"
+    ],
+    "grille": [
+     "シルバー",
+     "#c4c5c4"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ],
+   "def": 1
+  },
+  {
+   "id": "2000l",
+   "era": "2000年5月〜",
+   "name": "2000年5月〜　RS200 L EDITION",
+   "tab": "RS200 L",
+   "short": "RS200 L",
+   "dot": "#173a2d",
+   "sum": "黒いグリルと、アイボリーの革内装で仕立てた上級仕様。",
+   "pts": [
+    "グリル・エンブレム: 黒",
+    "車内: 本革とエクセーヌのアイボリー（ドアやダッシュ下側の塗り分けは推定）",
+    "メーター: 銀の円板のクロノグラフ調",
+    "フォグランプ: プロジェクター式（1999年の同グレードから推定）",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GP",
+    "yr:GB",
+    "yr:EE",
+    "yr:LE",
+    "cabin:B",
+    "yr:FP",
+    "yr:FG",
+    "cabin:KL"
+   ],
+   "wheel": "std",
+   "color": "dgreen",
+   "mats": {
+    "BAND": "BAND_SV",
+    "FRAME_EDGE": "FRAME_EDGE_SV",
+    "WHEEL_ACC": "WHEEL_ACC_SV",
+    "SWBASE": "SWBASE_SV",
+    "DIAL_RING": "DIAL_RING_SV",
+    "BRAKE_GRIP": "BRAKE_GRIP_SV",
+    "SEAT_C": "ECS_IVORY",
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "GRILLE_SILVER": "GRILLE_BK",
+    "GRILLE_CHROME": "GRILLE_BK",
+    "EMB_FACE": "EMB_FACE_BK",
+    "SEAT": "L_IVORY",
+    "SEAT_STITCH": "STITCH_IV",
+    "DOORPAD": "L_IVORY",
+    "DOOR": "L_IVORY_D",
+    "DASH_LOW": "L_IVORY_D",
+    "CONSOLE_LID": "L_IVORY",
+    "P_BLACK#cside": "P_IVORY",
+    "DMB_PANEL": "DMD_PANEL",
+    "DMB_DIAL": "DMD_DIAL",
+    "DMB_RING": "DMD_RING",
+    "DMB_FACE": "DMD_FACE",
+    "DMB_SUB": "DMD_SUB",
+    "DMB_LCD": "DMD_LCD",
+    "PLATE": "PLATE_1"
+   },
+   "std": {
+    "band": [
+     "シルバー",
+     "#a9abae"
+    ],
+    "grille": [
+     "ブラック",
+     "#1b1c1e"
+    ],
+    "gframe": [
+     "ブラック",
+     "#1b1c1e"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2000as",
+   "era": "2000年5月〜",
+   "name": "2000年5月〜　AS200",
+   "tab": "AS200",
+   "short": "AS200",
+   "dot": "#4d5055",
+   "sum": "2.0L直列6気筒の素のグレード。15インチの樹脂キャップと、フォグのない前まわり。",
+   "pts": [
+    "ホイール: 15インチに樹脂の全面キャップ、タイヤは側面の厚い195/65R15（アルミは注文装備）",
+    "フォグランプ: なし（黒い樹脂の蓋）",
+    "窓: 前後とも薄い色のガラス",
+    "グリルの奥: RS200の6MTにある整流板がない",
+    "メーター: 回転計は8,000まで。油圧計の代わりに瞬間燃費計",
+    "ステアリング: 革巻きではない（ウレタンと推定）"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GB",
+    "yr:EE",
+    "yr:LE",
+    "yr:FN",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "c15",
+   "color": "dgray",
+   "mats": {
+    "BAND": "BAND_SV",
+    "FRAME_EDGE": "FRAME_EDGE_SV",
+    "WHEEL_ACC": "WHEEL_ACC_SV",
+    "SWBASE": "SWBASE_SV",
+    "DIAL_RING": "DIAL_RING_SV",
+    "BRAKE_GRIP": "BRAKE_GRIP_SV",
+    "SEAT_C": "SEAT_C_RB",
+    "L_WHEEL": "WHEEL_UR",
+    "WHEEL_STITCH": "WHEEL_UR",
+    "ALU_PEDAL": "PEDAL_RUBBER",
+    "CHROME_SATIN#lever": "P_BLACK",
+    "DMB_PANEL": "DMC_PANEL",
+    "DMB_DIAL": "DMC_DIAL",
+    "DMB_RING": "DMC_RING",
+    "DMB_FACE": "DMC_FACE",
+    "DMB_SUB": "DMC_SUB",
+    "DMB_LCD": "DMC_LCD",
+    "PLATE": "PLATE_1"
+   },
+   "std": {
+    "band": [
+     "シルバー",
+     "#a9abae"
+    ],
+    "grille": [
+     "シルバー",
+     "#c4c5c4"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2000asz",
+   "era": "2000年5月〜",
+   "name": "2000年5月〜　AS200 Z EDITION",
+   "tab": "AS200 Z",
+   "short": "AS200 Z",
+   "dot": "#7d1c20",
+   "sum": "RS200 Zと同じ外観で、2.0L直列6気筒を積んだグレード。",
+   "pts": [
+    "17インチ・フォグランプ・濃い後席ガラスはRS200 Zと同じ",
+    "グリルの奥: RS200の6MTにある整流板がない",
+    "メーター: 回転計は8,000まで。油圧計の代わりに瞬間燃費計",
+    "ステアリング: 本革巻き"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GB",
+    "yr:EE",
+    "yr:LE",
+    "yr:FR",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "std",
+   "color": "redmica",
+   "mats": {
+    "BAND": "BAND_SV",
+    "FRAME_EDGE": "FRAME_EDGE_SV",
+    "WHEEL_ACC": "WHEEL_ACC_SV",
+    "SWBASE": "SWBASE_SV",
+    "DIAL_RING": "DIAL_RING_SV",
+    "BRAKE_GRIP": "BRAKE_GRIP_SV",
+    "SEAT_C": "SEAT_C_RB",
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "DMB_PANEL": "DMC_PANEL",
+    "DMB_DIAL": "DMC_DIAL",
+    "DMB_RING": "DMC_RING",
+    "DMB_FACE": "DMC_FACE",
+    "DMB_SUB": "DMC_SUB",
+    "DMB_LCD": "DMC_LCD",
+    "PLATE": "PLATE_1"
+   },
+   "std": {
+    "band": [
+     "シルバー",
+     "#a9abae"
+    ],
+    "grille": [
+     "シルバー",
+     "#c4c5c4"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2000asl",
+   "era": "2000年5月〜",
+   "name": "2000年5月〜　AS200 L EDITION",
+   "tab": "AS200 L",
+   "short": "AS200 L",
+   "dot": "#eceef0",
+   "sum": "RS200 Lと同じ仕立てで、2.0L直列6気筒を積んだグレード。",
+   "pts": [
+    "グリル・エンブレム: 黒",
+    "グリルの奥: RS200の6MTにある整流板がない",
+    "車内: 本革とエクセーヌのアイボリー（塗り分けは推定）",
+    "メーター: 銀の円板。回転計は8,000まで、瞬間燃費計付き",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GB",
+    "yr:EE",
+    "yr:LE",
+    "yr:FP",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KL"
+   ],
+   "wheel": "std",
+   "color": "pearl0",
+   "mats": {
+    "BAND": "BAND_SV",
+    "FRAME_EDGE": "FRAME_EDGE_SV",
+    "WHEEL_ACC": "WHEEL_ACC_SV",
+    "SWBASE": "SWBASE_SV",
+    "DIAL_RING": "DIAL_RING_SV",
+    "BRAKE_GRIP": "BRAKE_GRIP_SV",
+    "SEAT_C": "ECS_IVORY",
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "GRILLE_SILVER": "GRILLE_BK",
+    "GRILLE_CHROME": "GRILLE_BK",
+    "EMB_FACE": "EMB_FACE_BK",
+    "SEAT": "L_IVORY",
+    "SEAT_STITCH": "STITCH_IV",
+    "DOORPAD": "L_IVORY",
+    "DOOR": "L_IVORY_D",
+    "DASH_LOW": "L_IVORY_D",
+    "CONSOLE_LID": "L_IVORY",
+    "P_BLACK#cside": "P_IVORY",
+    "DMB_PANEL": "DMG_PANEL",
+    "DMB_DIAL": "DMG_DIAL",
+    "DMB_RING": "DMG_RING",
+    "DMB_FACE": "DMG_FACE",
+    "DMB_SUB": "DMG_SUB",
+    "DMB_LCD": "DMG_LCD",
+    "PLATE": "PLATE_1"
+   },
+   "std": {
+    "band": [
+     "シルバー",
+     "#a9abae"
+    ],
+    "grille": [
+     "ブラック",
+     "#1b1c1e"
+    ],
+    "gframe": [
+     "ブラック",
+     "#1b1c1e"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2000i",
+   "era": "2000年5月〜",
+   "name": "2000年8月　AS200 “i EDITION”（特別仕様車）",
+   "tab": "AS200 i",
+   "short": "AS200 i",
+   "dot": "#f1f1ee",
+   "sum": "AS200に、黒いグリルと専用15インチアルミを付けた特別仕様車。",
+   "pts": [
+    "グリル・エンブレム: 黒",
+    "ホイール: 専用15インチアルミ（同じ5本スポークの純正15インチをもとに再現）",
+    "フォグランプ: プロジェクター式",
+    "後ろ半分の窓: 濃い色のガラス",
+    "車内: 黒いパネル、灰色の織物のシートとドア（柄は小さな写真から推定）",
+    "本革巻きステアリングとサイドブレーキ、メッキのドアハンドル"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GB",
+    "yr:EE",
+    "yr:LE",
+    "yr:FP",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "a15",
+   "color": "white",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "GRILLE_SILVER": "GRILLE_BK",
+    "GRILLE_CHROME": "GRILLE_BK",
+    "EMB_FACE": "EMB_FACE_BK",
+    "SEAT_C": "CLOTH_GR",
+    "DOORPAD": "DOORPAD_GR",
+    "CHROME_SATIN#lever": "CHROME",
+    "DMB_PANEL": "DMC_PANEL",
+    "DMB_DIAL": "DMC_DIAL",
+    "DMB_RING": "DMC_RING",
+    "DMB_FACE": "DMC_FACE",
+    "DMB_SUB": "DMC_SUB",
+    "DMB_LCD": "DMC_LCD",
+    "PLATE": "PLATE_11"
+   },
+   "std": {
+    "grille": [
+     "ブラック",
+     "#1b1c1e"
+    ],
+    "gframe": [
+     "ブラック",
+     "#1b1c1e"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2001e",
+   "era": "2000年5月〜",
+   "name": "2001年1月　AS200 ヨーロピアン エレガントエディション",
+   "tab": "ヨーロピアン",
+   "short": "欧州調",
+   "dot": "#1f4f9a",
+   "sum": "スエード調シートとアイボリー内装の、欧州調の仕様。正式名はヨーロピアン エレガントエディション。",
+   "pts": [
+    "グリル・エンブレム: 黒",
+    "シート: 専用のスエード調、内装はアイボリー（塗り分けは推定）",
+    "シフトノブ: 本革巻き",
+    "メーター: 緑の照明（文字の色合いは推定）",
+    "ホイール: 15インチに樹脂の全面キャップ、タイヤは側面の厚い195/65R15（アルミは注文装備）",
+    "フォグランプ: なし（黒い樹脂の蓋）"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GB",
+    "yr:EE",
+    "yr:LE",
+    "yr:FN",
+    "cabin:B",
+    "cabin:KL"
+   ],
+   "wheel": "c15",
+   "color": "bluemica",
+   "mats": {
+    "BAND": "BAND_SV",
+    "FRAME_EDGE": "FRAME_EDGE_SV",
+    "WHEEL_ACC": "WHEEL_ACC_SV",
+    "SWBASE": "SWBASE_SV",
+    "DIAL_RING": "DIAL_RING_SV",
+    "BRAKE_GRIP": "BRAKE_GRIP_SV",
+    "SEAT_C": "ECS_IVORY",
+    "GRILLE_SILVER": "GRILLE_BK",
+    "GRILLE_CHROME": "GRILLE_BK",
+    "EMB_FACE": "EMB_FACE_BK",
+    "SEAT": "ECS_IVORY",
+    "SEAT_STITCH": "STITCH_IV",
+    "DOORPAD": "L_IVORY",
+    "DOOR": "L_IVORY_D",
+    "DASH_LOW": "L_IVORY_D",
+    "CONSOLE_LID": "L_IVORY",
+    "P_BLACK#cside": "P_IVORY",
+    "L_WHEEL": "WHEEL_UR",
+    "WHEEL_STITCH": "WHEEL_UR",
+    "DMB_PANEL": "DMF_PANEL",
+    "DMB_DIAL": "DMF_DIAL",
+    "DMB_RING": "DMF_RING",
+    "DMB_FACE": "DMF_FACE",
+    "DMB_SUB": "DMF_SUB",
+    "DMB_LCD": "DMF_LCD",
+    "PLATE": "PLATE_12"
+   },
+   "std": {
+    "band": [
+     "シルバー",
+     "#a9abae"
+    ],
+    "grille": [
+     "ブラック",
+     "#1b1c1e"
+    ],
+    "gframe": [
+     "ブラック",
+     "#1b1c1e"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl0",
+    "silver",
+    "black",
+    "dgray",
+    "redmica",
+    "bluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2001rs",
+   "era": "2001年5月〜",
+   "name": "2001年5月〜　RS200",
+   "tab": "RS200",
+   "short": "RS200",
+   "dot": "#c4161c",
+   "sum": "マイナーチェンジ後の素のRS200。ヘッドライトは前期と同じハロゲン。",
+   "pts": [
+    "ヘッドライト: ハロゲン、橙色のウインカー（HIDの設定なし）",
+    "フォグランプ: 注文装備（付けていない姿）",
+    "グリル: 鎖状の三段、黒い大きなエンブレム",
+    "窓: 前後とも薄い色のガラス",
+    "メーター: 中央が回転計、左が速度計",
+    "ホイール: 17インチアルミが標準"
+   ],
+   "show": [
+    "yr:GP",
+    "yr:GA",
+    "yr:EL",
+    "yr:LE",
+    "yr:FN",
+    "cabin:A",
+    "cabin:KB"
+   ],
+   "wheel": "std",
+   "color": "superred",
+   "mats": {
+    "PLATE": "PLATE_2"
+   },
+   "std": {},
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "dgray",
+    "superred",
+    "dbluemica",
+    "yellow",
+    "dgreen"
+   ]
   },
   {
    "id": "2001",
+   "era": "2001年5月〜",
    "name": "2001年5月〜　RS200 Z EDITION",
-   "tab": "2001年5月〜",
-   "short": "’01/5",
+   "tab": "RS200 Z",
+   "short": "RS200 Z",
    "dot": "#f2c21a",
    "sum": "マイナーチェンジ後の顔。鎖状の三段グリルと、大きくなった黒いエンブレム。",
    "pts": [
     "グリル: 鎖状の三段（エアログリル）、黒い大きなエンブレム",
     "ヘッドライト: 透明のウインカー（HIDはこの年式では注文装備）",
+    "後ろ半分の窓: 濃い色のガラス",
     "メーター: 中央が回転計、左が速度計",
-    "車内: 黒で統一",
-    "シート: 升目柄の織物",
+    "車内: 黒で統一、升目柄の織物シート",
     "全幅が1,720mmから1,725mmに"
    ],
    "show": [
     "yr:GP",
     "yr:GA",
-    "yr:FR",
-    "cabin:KB",
     "yr:EL",
     "yr:LL",
-    "cabin:A"
+    "yr:FR",
+    "yr:FG",
+    "cabin:A",
+    "cabin:KB"
    ],
    "wheel": "std",
    "color": "yellow",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "PLATE": "PLATE_2"
+   },
+   "std": {},
    "colors": [
     "white",
     "pearl",
@@ -101,19 +663,299 @@ const CFG={
     "yellow",
     "dgreen"
    ],
+   "def": 1
+  },
+  {
+   "id": "2001l",
+   "era": "2001年5月〜",
+   "name": "2001年5月〜　RS200 L EDITION",
+   "tab": "RS200 L",
+   "short": "RS200 L",
+   "dot": "#14234a",
+   "sum": "黒い革の内装にした上級仕様。",
+   "pts": [
+    "車内: 黒の本革とエクセーヌ（配色は中古部品の写真から）",
+    "シフトノブ: 本革巻き",
+    "グリル・灯火・ホイールはRS200 Zと同じ",
+    "HIDは注文装備（付けた姿）",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GP",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FR",
+    "yr:FG",
+    "cabin:A",
+    "cabin:KL"
+   ],
+   "wheel": "std",
+   "color": "dbluemica",
    "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "SEAT": "L_BLACK",
+    "SEAT_C": "ECS_BLACK",
     "PLATE": "PLATE_2"
-   }
+   },
+   "std": {},
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "dgray",
+    "superred",
+    "dbluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2001as",
+   "era": "2001年5月〜",
+   "name": "2001年5月〜　AS200",
+   "tab": "AS200",
+   "short": "AS200",
+   "dot": "#f1f1ee",
+   "sum": "ハロゲンライトと15インチの、素のAS200。",
+   "pts": [
+    "ホイール: 15インチに樹脂の全面キャップ、タイヤは側面の厚い195/65R15（アルミは注文装備）",
+    "ヘッドライト: ハロゲン、橙色のウインカー（HIDの設定なし）",
+    "フォグランプ: 注文装備（付けていない姿）",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "ステアリング: 革巻きではない（ウレタンと推定）",
+    "窓: 前後とも薄い色のガラス"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LE",
+    "yr:FN",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "c15",
+   "color": "white",
+   "mats": {
+    "L_WHEEL": "WHEEL_UR",
+    "WHEEL_STITCH": "WHEEL_UR",
+    "ALU_PEDAL": "PEDAL_RUBBER",
+    "CHROME_SATIN#lever": "P_BLACK",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_2"
+   },
+   "std": {},
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "dgray",
+    "superred",
+    "dbluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2001asz",
+   "era": "2001年5月〜",
+   "name": "2001年5月〜　AS200 Z EDITION",
+   "tab": "AS200 Z",
+   "short": "AS200 Z",
+   "dot": "#b9bcbf",
+   "sum": "RS200 Zと同じ外観で、メーターの配置が違う6気筒のグレード。",
+   "pts": [
+    "17インチ・灯火・濃い後席ガラスはRS200 Zと同じ",
+    "グリルの奥: RS200の6MTにある整流板がない",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "ステアリング: 本革巻き"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FR",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "std",
+   "color": "silver",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_2"
+   },
+   "std": {},
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "dgray",
+    "superred",
+    "dbluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2001asl",
+   "era": "2001年5月〜",
+   "name": "2001年5月〜　AS200 L EDITION",
+   "tab": "AS200 L",
+   "short": "AS200 L",
+   "dot": "#efede7",
+   "sum": "黒い革の内装の6気筒。",
+   "pts": [
+    "車内: 黒の本革とエクセーヌ（配色は中古部品の写真から）",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "グリルの奥: RS200の6MTにある整流板がない",
+    "シフトノブ: 本革巻き",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FR",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KL"
+   ],
+   "wheel": "std",
+   "color": "pearl",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "SEAT": "L_BLACK",
+    "SEAT_C": "ECS_BLACK",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_2"
+   },
+   "std": {},
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "dgray",
+    "superred",
+    "dbluemica",
+    "yellow",
+    "dgreen"
+   ]
+  },
+  {
+   "id": "2002z",
+   "era": "2002年8月〜",
+   "name": "2002年8月〜　RS200 Z EDITION",
+   "tab": "RS200 Z",
+   "short": "RS200 Z",
+   "dot": "#b9bcbf",
+   "sum": "前リップスポイラーとHIDが標準になった改良型。",
+   "pts": [
+    "前バンパー: リップスポイラーが標準",
+    "ヘッドライト: HIDが標準",
+    "フォグランプ: プロジェクター式",
+    "灯火の内枠: 銀（スモーク調になるのは2003年8月から）",
+    "後ろ半分の窓: 濃い色のガラス",
+    "メーター: 中央が回転計、左が速度計"
+   ],
+   "show": [
+    "yr:GP",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "yr:LP",
+    "cabin:A",
+    "cabin:KB"
+   ],
+   "wheel": "std",
+   "color": "silver",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "PLATE": "PLATE_3"
+   },
+   "std": {},
+   "def": 1
+  },
+  {
+   "id": "2002l",
+   "era": "2002年8月〜",
+   "name": "2002年8月〜　RS200 L EDITION",
+   "tab": "RS200 L",
+   "short": "RS200 L",
+   "dot": "#0b0b0c",
+   "sum": "11本スポークの新しい17インチと、木目調のスイッチ台が付いた上級仕様。",
+   "pts": [
+    "ホイール: 新しい形の17インチ、11本スポーク（中央にトヨタのマーク）",
+    "車内: 木目調のスイッチ台、黒の本革とエクセーヌ",
+    "前バンパー: リップスポイラーが標準",
+    "ヘッドライト: HIDが標準",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GP",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "yr:LP",
+    "cabin:A",
+    "cabin:KL"
+   ],
+   "wheel": "l11",
+   "color": "black",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "SEAT": "L_BLACK",
+    "SEAT_C": "ECS_BLACK",
+    "SWBASE": "WOOD",
+    "PLATE": "PLATE_3"
+   },
+   "std": {}
   },
   {
    "id": "limited",
+   "era": "2002年8月〜",
    "name": "2002年8月　RS200 “LIMITED”（特別仕様車）",
-   "tab": "2002年8月 LIMITED",
+   "tab": "LIMITED",
    "short": "LIMITED",
    "dot": "#efede7",
-   "sum": "濃い後席ガラスとプロジェクターフォグ、明るい仕上げの17インチを付けた特別仕様車。",
+   "sum": "プロジェクターフォグと、明るい仕上げの17インチを付けた特別仕様車。",
    "pts": [
-    "グリル: 2001年5月〜と同じエアログリル（6MTのみ）",
+    "グリル: 2001年5月〜のRS200と同じエアログリル（6MTのみ）",
     "後ろ半分の窓: 濃い色のガラス",
     "フォグランプ: プロジェクター式",
     "ホイール: 専用17インチ（明るい仕上げ）",
@@ -123,63 +965,189 @@ const CFG={
    "show": [
     "yr:GP",
     "yr:GA",
-    "yr:FP",
-    "cabin:KL",
     "yr:EL",
     "yr:LL",
-    "cabin:A"
+    "yr:FP",
+    "yr:FG",
+    "cabin:A",
+    "cabin:KL"
    ],
    "wheel": "std",
    "color": "pearl",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "RIM": "RIM_BR",
+    "PLATE": "PLATE_3"
+   },
+   "std": {},
    "colors": [
     "white",
     "pearl",
     "silver",
     "black",
     "dbluemica"
+   ]
+  },
+  {
+   "id": "2002as",
+   "era": "2002年8月〜",
+   "name": "2002年8月〜　AS200",
+   "tab": "AS200",
+   "short": "AS200",
+   "dot": "#f1f1ee",
+   "sum": "ハロゲンライトと15インチの、素のAS200。",
+   "pts": [
+    "ホイール: 15インチに樹脂の全面キャップ（アルミの設定なし）",
+    "ヘッドライト: ハロゲン（HIDは注文装備）",
+    "フォグランプ: 注文装備（付けていない姿）",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "ステアリング: 革巻きではない（ウレタンと推定）",
+    "窓: 前後とも薄い色のガラス"
    ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LE",
+    "yr:FN",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "c15",
+   "color": "white",
+   "mats": {
+    "L_WHEEL": "WHEEL_UR",
+    "WHEEL_STITCH": "WHEEL_UR",
+    "ALU_PEDAL": "PEDAL_RUBBER",
+    "CHROME_SATIN#lever": "P_BLACK",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_3"
+   },
+   "std": {}
+  },
+  {
+   "id": "2002asz",
+   "era": "2002年8月〜",
+   "name": "2002年8月〜　AS200 Z EDITION",
+   "tab": "AS200 Z",
+   "short": "AS200 Z",
+   "dot": "#14234a",
+   "sum": "RS200 Zから前リップスポイラーを除いた外観の、6気筒のグレード。",
+   "pts": [
+    "前リップスポイラーは注文装備（付けていない姿）",
+    "ヘッドライト: HIDが標準",
+    "フォグランプ: プロジェクター式",
+    "グリルの奥: RS200の6MTにある整流板がない",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "後ろ半分の窓: 濃い色のガラス"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "std",
+   "color": "dbluemica",
    "mats": {
     "GLASS_REAR": "GLASS_REAR_PV",
     "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
-    "RIM": "RIM_BR",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
     "PLATE": "PLATE_3"
-   }
+   },
+   "std": {}
+  },
+  {
+   "id": "2002asl",
+   "era": "2002年8月〜",
+   "name": "2002年8月〜　AS200 L EDITION",
+   "tab": "AS200 L",
+   "short": "AS200 L",
+   "dot": "#efede7",
+   "sum": "11本スポークと木目調のスイッチ台が付いた、6気筒の上級仕様。",
+   "pts": [
+    "ホイール: 新しい形の17インチ、11本スポーク",
+    "車内: 木目調のスイッチ台、黒の本革とエクセーヌ",
+    "前リップスポイラーは注文装備（付けていない姿）",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KL"
+   ],
+   "wheel": "l11",
+   "color": "pearl",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "SEAT": "L_BLACK",
+    "SEAT_C": "ECS_BLACK",
+    "SWBASE": "WOOD",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_3"
+   },
+   "std": {}
   },
   {
    "id": "2003",
+   "era": "2003年8月〜",
    "name": "2003年8月〜　RS200 Z EDITION",
-   "tab": "2003年8月〜",
-   "short": "’03/8",
+   "tab": "RS200 Z",
+   "short": "RS200 Z",
    "dot": "#c4161c",
-   "sum": "最終型。灯火の内枠がスモーク調になり、HIDヘッドランプが標準に。",
+   "sum": "最終型。灯火の内枠がスモーク調になり、前リップとHIDが標準。",
    "pts": [
-    "ヘッドライト・フォグ: 内枠がスモーク調",
-    "テールランプ: 内枠が暗い色",
-    "HIDヘッドランプが標準装備",
+    "前バンパー: リップスポイラーが標準",
+    "ヘッドライト・フォグ・テールランプ: 内枠がスモーク調",
+    "HIDヘッドランプが全グレードで標準",
     "フォグランプ: プロジェクター式",
-    "グリルと車内は2001年5月〜と同じ",
+    "後ろ半分の窓: 濃い色のガラス",
     "新色のダークブルーマイカメタリック"
    ],
    "show": [
     "yr:GP",
     "yr:GA",
-    "yr:FP",
-    "cabin:KB",
     "yr:EL",
     "yr:LL",
-    "cabin:A"
+    "yr:FP",
+    "yr:FG",
+    "yr:LP",
+    "cabin:A",
+    "cabin:KB"
    ],
    "wheel": "std",
    "color": "superred",
-   "colors": [
-    "white",
-    "pearl",
-    "silver",
-    "black",
-    "superred",
-    "dbluemet"
-   ],
    "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
     "HL_BEZEL": "HL_BEZEL_SM",
     "FOG_BEZEL": "FOG_BEZEL_SM",
     "TL_BEZEL": "TL_BEZEL_SM",
@@ -190,12 +1158,78 @@ const CFG={
      "スモーク調",
      "#4d4e52"
     ]
-   }
+   },
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "superred",
+    "dbluemet"
+   ],
+   "def": 1
+  },
+  {
+   "id": "2003l",
+   "era": "2003年8月〜",
+   "name": "2003年8月〜　RS200 L EDITION",
+   "tab": "RS200 L",
+   "short": "RS200 L",
+   "dot": "#b9bcbf",
+   "sum": "最終型の上級仕様。本革シートとDVDナビが標準。",
+   "pts": [
+    "ホイール: 17インチ、11本スポーク",
+    "車内: 黒の本革シート、木目調のスイッチ台",
+    "前バンパー: リップスポイラーが標準",
+    "灯火の内枠: スモーク調",
+    "DVDナビが標準（画面の形は資料がなく、作っていません）",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GP",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "yr:LP",
+    "cabin:A",
+    "cabin:KL"
+   ],
+   "wheel": "l11",
+   "color": "silver",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "HL_BEZEL": "HL_BEZEL_SM",
+    "FOG_BEZEL": "FOG_BEZEL_SM",
+    "TL_BEZEL": "TL_BEZEL_SM",
+    "SEAT": "L_BLACK",
+    "SEAT_C": "L_BLACK",
+    "SWBASE": "WOOD",
+    "PLATE": "PLATE_4"
+   },
+   "std": {
+    "bezel": [
+     "スモーク調",
+     "#4d4e52"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "superred",
+    "dbluemet"
+   ]
   },
   {
    "id": "limited2",
+   "era": "2003年8月〜",
    "name": "2003年8月　RS200 “LIMITED II”（特別仕様車）",
-   "tab": "2003年8月 LIMITED II",
+   "tab": "LIMITED II",
    "short": "LTD II",
    "dot": "#1b2d52",
    "sum": "ワゴンの「ジータ」と同じ形のグリルを、スモークメッキで付けた特別仕様車。",
@@ -205,26 +1239,24 @@ const CFG={
     "ステアリングのマークと縫い目、メーターの輪: 銀色",
     "ホイール: 17インチ（明るい仕上げ）",
     "スポーツアルミペダル、本革巻き一式",
+    "後ろ半分の窓: 濃い色のガラス",
     "トルセンLSD（外からは見えません）"
    ],
    "show": [
+    "yr:GP",
     "yr:GZ",
-    "yr:FP",
-    "cabin:KL",
     "yr:EL",
     "yr:LL",
-    "cabin:A"
+    "yr:FP",
+    "yr:FG",
+    "cabin:A",
+    "cabin:KL"
    ],
    "wheel": "std",
    "color": "dbluemet",
-   "colors": [
-    "white",
-    "pearl",
-    "silver",
-    "black",
-    "dbluemet"
-   ],
    "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
     "HL_BEZEL": "HL_BEZEL_SM",
     "FOG_BEZEL": "FOG_BEZEL_SM",
     "TL_BEZEL": "TL_BEZEL_SM",
@@ -248,9 +1280,198 @@ const CFG={
      "スモークメッキ",
      "#5c5d62"
     ]
-   }
+   },
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "dbluemet"
+   ]
+  },
+  {
+   "id": "2003as",
+   "era": "2003年8月〜",
+   "name": "2003年8月〜　AS200",
+   "tab": "AS200",
+   "short": "AS200",
+   "dot": "#f1f1ee",
+   "sum": "最終型の素のAS200。フォグランプとHIDが標準になった。",
+   "pts": [
+    "ホイール: 15インチに樹脂の全面キャップ（アルミの設定なし）",
+    "ヘッドライト: HIDが標準、内枠はスモーク調",
+    "フォグランプ: 標準",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "ステアリング: 革巻きではない（ウレタンと推定）",
+    "窓: 前後とも薄い色のガラス"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "c15",
+   "color": "white",
+   "mats": {
+    "HL_BEZEL": "HL_BEZEL_SM",
+    "FOG_BEZEL": "FOG_BEZEL_SM",
+    "TL_BEZEL": "TL_BEZEL_SM",
+    "L_WHEEL": "WHEEL_UR",
+    "WHEEL_STITCH": "WHEEL_UR",
+    "ALU_PEDAL": "PEDAL_RUBBER",
+    "CHROME_SATIN#lever": "P_BLACK",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_4"
+   },
+   "std": {
+    "bezel": [
+     "スモーク調",
+     "#4d4e52"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "superred",
+    "dbluemet"
+   ]
+  },
+  {
+   "id": "2003asz",
+   "era": "2003年8月〜",
+   "name": "2003年8月〜　AS200 Z EDITION",
+   "tab": "AS200 Z",
+   "short": "AS200 Z",
+   "dot": "#0b0b0c",
+   "sum": "最終型の6気筒。灯火の内枠がスモーク調。",
+   "pts": [
+    "ヘッドライト・フォグ・テールランプ: 内枠がスモーク調",
+    "前リップスポイラーは注文装備（付けていない姿）",
+    "グリルの奥: RS200の6MTにある整流板がない",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "後ろ半分の窓: 濃い色のガラス"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KB"
+   ],
+   "wheel": "std",
+   "color": "black",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "HL_BEZEL": "HL_BEZEL_SM",
+    "FOG_BEZEL": "FOG_BEZEL_SM",
+    "TL_BEZEL": "TL_BEZEL_SM",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_4"
+   },
+   "std": {
+    "bezel": [
+     "スモーク調",
+     "#4d4e52"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "superred",
+    "dbluemet"
+   ]
+  },
+  {
+   "id": "2003asl",
+   "era": "2003年8月〜",
+   "name": "2003年8月〜　AS200 L EDITION",
+   "tab": "AS200 L",
+   "short": "AS200 L",
+   "dot": "#1b2d52",
+   "sum": "最終型の6気筒の上級仕様。本革シートとDVDナビが標準。",
+   "pts": [
+    "ホイール: 17インチ、11本スポーク",
+    "車内: 黒の本革シート、木目調のスイッチ台",
+    "灯火の内枠: スモーク調",
+    "メーター: 中央は速度計のまま、銀の円板に白い文字。回転計は8,000まで",
+    "DVDナビが標準（画面の形は資料がなく、作っていません）",
+    "後ろ半分の窓: 濃い色のガラス",
+    "前席パワーシートとサイドエアバッグが標準（外から分かる違いは作っていません）"
+   ],
+   "show": [
+    "yr:GO",
+    "yr:GA",
+    "yr:EL",
+    "yr:LL",
+    "yr:FP",
+    "yr:FG",
+    "cabin:B",
+    "cabin:KL"
+   ],
+   "wheel": "l11",
+   "color": "dbluemet",
+   "mats": {
+    "GLASS_REAR": "GLASS_REAR_PV",
+    "GLASS_REARDOOR": "GLASS_REARDOOR_PV",
+    "HL_BEZEL": "HL_BEZEL_SM",
+    "FOG_BEZEL": "FOG_BEZEL_SM",
+    "TL_BEZEL": "TL_BEZEL_SM",
+    "SEAT": "L_BLACK",
+    "SEAT_C": "L_BLACK",
+    "SWBASE": "WOOD",
+    "DMB_PANEL": "DME_PANEL",
+    "DMB_DIAL": "DME_DIAL",
+    "DMB_RING": "DME_RING",
+    "DMB_FACE": "DME_FACE",
+    "DMB_SUB": "DME_SUB",
+    "DMB_LCD": "DME_LCD",
+    "PLATE": "PLATE_4"
+   },
+   "std": {
+    "bezel": [
+     "スモーク調",
+     "#4d4e52"
+    ]
+   },
+   "colors": [
+    "white",
+    "pearl",
+    "silver",
+    "black",
+    "superred",
+    "dbluemet"
+   ]
   }
  ],
+ "eras": {
+  "2000年5月〜": "’00/5〜",
+  "2001年5月〜": "’01/5〜",
+  "2002年8月〜": "’02/8〜",
+  "2003年8月〜": "’03/8〜"
+ },
  "color": "yellow",
  "floor": [
   3.4,
@@ -258,12 +1479,43 @@ const CFG={
  ],
  "wheelDot": "#a4a7ab",
  "rim": [
-  "RIM"
+  "RIM",
+  "RIM_CUT",
+  "RIM_PT",
+  "CAP_SV"
  ],
  "wheels": [
   [
    "std",
-   "17インチ純正"
+   "17インチ 5本スポーク",
+   [
+    "wh_std",
+    "wh_t17"
+   ]
+  ],
+  [
+   "l11",
+   "17インチ 11本スポーク",
+   [
+    "wh_l11",
+    "wh_t17"
+   ]
+  ],
+  [
+   "a15",
+   "15インチ アルミ",
+   [
+    "wh_a15",
+    "wh_t15"
+   ]
+  ],
+  [
+   "c15",
+   "15インチ 樹脂キャップ",
+   [
+    "wh_c15",
+    "wh_t15"
+   ]
   ]
  ],
  "mats": {
@@ -1471,6 +2723,271 @@ const CFG={
     ]
    }
   ],
+  "GRILLE_BK": [
+   [
+    0.024,
+    0.0245,
+    0.026
+   ],
+   0.55,
+   0.19,
+   {
+    "cc": [
+     0.9
+    ]
+   }
+  ],
+  "EMB_FACE_BK": [
+   [
+    0.0055,
+    0.0055,
+    0.0062
+   ],
+   0,
+   0.1,
+   {
+    "cc": [
+     0.8
+    ]
+   }
+  ],
+  "RESIN_BK": [
+   [
+    0.0115,
+    0.0115,
+    0.012
+   ],
+   0,
+   0.34,
+   {
+    "cc": [
+     0.15
+    ]
+   }
+  ],
+  "RAD_FIN": [
+   [
+    0.07,
+    0.071,
+    0.073
+   ],
+   0.8,
+   0.42
+  ],
+  "RAD_BK": [
+   [
+    0.007,
+    0.007,
+    0.0075
+   ],
+   0,
+   0.7
+  ],
+  "RIM_CUT": [
+   [
+    0.8,
+    0.805,
+    0.81
+   ],
+   1,
+   0.24,
+   {
+    "cc": [
+     0.6,
+     0.04
+    ]
+   }
+  ],
+  "RIM_PT": [
+   [
+    0.33,
+    0.337,
+    0.348
+   ],
+   0.82,
+   0.42,
+   {
+    "cc": [
+     0.5,
+     0.06
+    ]
+   }
+  ],
+  "CAP_SV": [
+   [
+    0.47,
+    0.475,
+    0.485
+   ],
+   0.82,
+   0.34,
+   {
+    "cc": [
+     0.5,
+     0.05
+    ]
+   }
+  ],
+  "STEEL_BK": [
+   [
+    0.012,
+    0.012,
+    0.0125
+   ],
+   0.2,
+   0.42
+  ],
+  "L_IVORY": [
+   [
+    0.56,
+    0.475,
+    0.355
+   ],
+   0,
+   0.5,
+   {
+    "grain": [
+     700,
+     0.00016,
+     0.12
+    ]
+   }
+  ],
+  "L_IVORY_D": [
+   [
+    0.5,
+    0.425,
+    0.32
+   ],
+   0,
+   0.58,
+   {
+    "grain": [
+     700,
+     0.00016,
+     0.12
+    ]
+   }
+  ],
+  "P_IVORY": [
+   [
+    0.48,
+    0.41,
+    0.31
+   ],
+   0,
+   0.48
+  ],
+  "ECS_IVORY": [
+   [
+    0.46,
+    0.385,
+    0.285
+   ],
+   0,
+   0.95,
+   {
+    "grain": [
+     520,
+     0.00025,
+     0.16
+    ]
+   }
+  ],
+  "STITCH_IV": [
+   [
+    0.5,
+    0.43,
+    0.33
+   ],
+   0,
+   0.6,
+   {
+    "stitch": 1
+   }
+  ],
+  "L_BLACK": [
+   [
+    0.015,
+    0.015,
+    0.0155
+   ],
+   0,
+   0.48,
+   {
+    "grain": [
+     700,
+     0.00016,
+     0.12
+    ]
+   }
+  ],
+  "ECS_BLACK": [
+   [
+    0.017,
+    0.017,
+    0.0176
+   ],
+   0,
+   0.95,
+   {
+    "grain": [
+     520,
+     0.00025,
+     0.2
+    ]
+   }
+  ],
+  "CLOTH_GR": [
+   [
+    1,
+    1,
+    1
+   ],
+   0,
+   0.93,
+   {
+    "cloth": [
+     "grid",
+     [
+      0.092,
+      0.093,
+      0.097
+     ],
+     [
+      0.138,
+      0.139,
+      0.145
+     ],
+     0.0032
+    ]
+   }
+  ],
+  "DOORPAD_GR": [
+   [
+    0.105,
+    0.106,
+    0.11
+   ],
+   0,
+   0.92,
+   {
+    "grain": [
+     520,
+     0.0003,
+     0.3
+    ]
+   }
+  ],
+  "WHEEL_UR": [
+   [
+    0.0165,
+    0.0165,
+    0.017
+   ],
+   0,
+   0.54
+  ],
   "HL_BEZEL_SM": [
    [
     0.135,
@@ -1837,6 +3354,290 @@ const CFG={
    0,
    1,
    0.36
+  ],
+  "PLATE_11": [
+   "images/plate_11.jpg",
+   null,
+   0,
+   1,
+   0.36
+  ],
+  "PLATE_12": [
+   "images/plate_12.jpg",
+   null,
+   0,
+   1,
+   0.36
+  ],
+  "DMC_PANEL": [
+   "images/dialC.jpg",
+   "images/dialC_e.jpg",
+   0,
+   1,
+   0.5,
+   0,
+   0
+  ],
+  "DMC_DIAL": [
+   "images/dialC.jpg",
+   "images/dialC_e.jpg",
+   0.55,
+   1,
+   0.46,
+   0,
+   0
+  ],
+  "DMC_RING": [
+   "images/dialC.jpg",
+   "images/dialC_e.jpg",
+   0.55,
+   1,
+   0.34,
+   0.8,
+   0
+  ],
+  "DMC_FACE": [
+   "images/dialC.jpg",
+   "images/dialC_e.jpg",
+   0.55,
+   1,
+   0.36,
+   0,
+   0
+  ],
+  "DMC_SUB": [
+   "images/dialC.jpg",
+   "images/dialC_e.jpg",
+   0.55,
+   1,
+   0.4,
+   0,
+   0.1
+  ],
+  "DMC_LCD": [
+   "images/dialC.jpg",
+   "images/dialC_e.jpg",
+   0.77,
+   1,
+   0.1,
+   0,
+   0.4
+  ],
+  "DMF_PANEL": [
+   "images/dialF.jpg",
+   "images/dialF_e.jpg",
+   0,
+   1,
+   0.5,
+   0,
+   0
+  ],
+  "DMF_DIAL": [
+   "images/dialF.jpg",
+   "images/dialF_e.jpg",
+   0.55,
+   1,
+   0.46,
+   0,
+   0
+  ],
+  "DMF_RING": [
+   "images/dialF.jpg",
+   "images/dialF_e.jpg",
+   0.55,
+   1,
+   0.34,
+   0.8,
+   0
+  ],
+  "DMF_FACE": [
+   "images/dialF.jpg",
+   "images/dialF_e.jpg",
+   0.55,
+   1,
+   0.36,
+   0,
+   0
+  ],
+  "DMF_SUB": [
+   "images/dialF.jpg",
+   "images/dialF_e.jpg",
+   0.55,
+   1,
+   0.4,
+   0,
+   0.1
+  ],
+  "DMF_LCD": [
+   "images/dialF.jpg",
+   "images/dialF_e.jpg",
+   0.77,
+   1,
+   0.1,
+   0,
+   0.4
+  ],
+  "DMD_PANEL": [
+   "images/dialD.jpg",
+   "images/dialD_e.jpg",
+   0,
+   1,
+   0.5,
+   0,
+   0
+  ],
+  "DMD_DIAL": [
+   "images/dialD.jpg",
+   "images/dialD_e.jpg",
+   0.55,
+   1,
+   0.46,
+   0,
+   0
+  ],
+  "DMD_RING": [
+   "images/dialD.jpg",
+   "images/dialD_e.jpg",
+   0.55,
+   1,
+   0.34,
+   0,
+   0
+  ],
+  "DMD_FACE": [
+   "images/dialD.jpg",
+   "images/dialD_e.jpg",
+   0.55,
+   1,
+   0.36,
+   0.45,
+   0
+  ],
+  "DMD_SUB": [
+   "images/dialD.jpg",
+   "images/dialD_e.jpg",
+   0.55,
+   1,
+   0.4,
+   0,
+   0.1
+  ],
+  "DMD_LCD": [
+   "images/dialD.jpg",
+   "images/dialD_e.jpg",
+   0.77,
+   1,
+   0.1,
+   0,
+   0.4
+  ],
+  "DMG_PANEL": [
+   "images/dialG.jpg",
+   "images/dialG_e.jpg",
+   0,
+   1,
+   0.5,
+   0,
+   0
+  ],
+  "DMG_DIAL": [
+   "images/dialG.jpg",
+   "images/dialG_e.jpg",
+   0.55,
+   1,
+   0.46,
+   0,
+   0
+  ],
+  "DMG_RING": [
+   "images/dialG.jpg",
+   "images/dialG_e.jpg",
+   0.55,
+   1,
+   0.34,
+   0,
+   0
+  ],
+  "DMG_FACE": [
+   "images/dialG.jpg",
+   "images/dialG_e.jpg",
+   0.55,
+   1,
+   0.36,
+   0.45,
+   0
+  ],
+  "DMG_SUB": [
+   "images/dialG.jpg",
+   "images/dialG_e.jpg",
+   0.55,
+   1,
+   0.4,
+   0,
+   0.1
+  ],
+  "DMG_LCD": [
+   "images/dialG.jpg",
+   "images/dialG_e.jpg",
+   0.77,
+   1,
+   0.1,
+   0,
+   0.4
+  ],
+  "DME_PANEL": [
+   "images/dialE.jpg",
+   "images/dialE_e.jpg",
+   0,
+   1,
+   0.5,
+   0,
+   0
+  ],
+  "DME_DIAL": [
+   "images/dialE.jpg",
+   "images/dialE_e.jpg",
+   0.55,
+   1,
+   0.46,
+   0,
+   0
+  ],
+  "DME_RING": [
+   "images/dialE.jpg",
+   "images/dialE_e.jpg",
+   0.55,
+   1,
+   0.34,
+   0,
+   0
+  ],
+  "DME_FACE": [
+   "images/dialE.jpg",
+   "images/dialE_e.jpg",
+   0.55,
+   1,
+   0.36,
+   0.45,
+   0
+  ],
+  "DME_SUB": [
+   "images/dialE.jpg",
+   "images/dialE_e.jpg",
+   0.55,
+   1,
+   0.4,
+   0,
+   0.1
+  ],
+  "DME_LCD": [
+   "images/dialE.jpg",
+   "images/dialE_e.jpg",
+   0.77,
+   1,
+   0.1,
+   0,
+   0.4
   ],
   "PLATE": [
    "images/plate_2.jpg",
@@ -2411,7 +4212,7 @@ const CFG={
  "shots": [
   [
    "compare",
-   "5つの仕様の比較表"
+   "年式の違い（代表の5仕様の比較表）"
   ],
   [
    "0_lineup_front34",
@@ -2427,158 +4228,159 @@ const CFG={
   ],
   [
    "1_front34",
-   "2000年5月〜　前から"
+   "2000年5月〜 RS200 Z EDITION　前から"
   ],
   [
    "1_nose",
-   "2000年5月〜　グリルとライト"
+   "2000年5月〜 RS200 Z EDITION　グリルとライト"
   ],
   [
    "1_rear34",
-   "2000年5月〜　後ろから"
+   "2000年5月〜 RS200 Z EDITION　後ろから"
   ],
   [
    "1_dash",
-   "2000年5月〜　車内全体"
+   "2000年5月〜 RS200 Z EDITION　車内全体"
   ],
   [
    "1_driver",
-   "2000年5月〜　運転席"
+   "2000年5月〜 RS200 Z EDITION　運転席"
   ],
   [
    "1_meter",
-   "2000年5月〜　メーター"
+   "2000年5月〜 RS200 Z EDITION　メーター"
   ],
   [
    "1_center",
-   "2000年5月〜　中央パネル"
+   "2000年5月〜 RS200 Z EDITION　中央パネル"
   ],
   [
    "1_seat",
-   "2000年5月〜　前席"
+   "2000年5月〜 RS200 Z EDITION　前席"
   ],
   [
    "2_front34",
-   "2001年5月〜　前から"
+   "2001年5月〜 RS200 Z EDITION　前から"
   ],
   [
    "2_nose",
-   "2001年5月〜　グリルとライト"
+   "2001年5月〜 RS200 Z EDITION　グリルとライト"
   ],
   [
    "2_rear34",
-   "2001年5月〜　後ろから"
+   "2001年5月〜 RS200 Z EDITION　後ろから"
   ],
   [
    "2_dash",
-   "2001年5月〜　車内全体"
+   "2001年5月〜 RS200 Z EDITION　車内全体"
   ],
   [
    "2_driver",
-   "2001年5月〜　運転席"
+   "2001年5月〜 RS200 Z EDITION　運転席"
   ],
   [
    "2_meter",
-   "2001年5月〜　メーター"
+   "2001年5月〜 RS200 Z EDITION　メーター"
   ],
   [
    "2_center",
-   "2001年5月〜　中央パネル"
+   "2001年5月〜 RS200 Z EDITION　中央パネル"
   ],
   [
    "2_shift",
-   "2001年5月〜　シフトまわり"
+   "2001年5月〜 RS200 Z EDITION　シフトまわり"
   ],
   [
    "2_seat",
-   "2001年5月〜　前席"
+   "2001年5月〜 RS200 Z EDITION　前席"
   ],
   [
    "2_rearseat",
-   "2001年5月〜　後席"
+   "2001年5月〜 RS200 Z EDITION　後席"
   ],
   [
    "2_pedal",
-   "2001年5月〜　足元"
+   "2001年5月〜 RS200 Z EDITION　足元"
   ],
   [
    "3_front34",
-   "LIMITED　前から"
+   "2002年8月 RS200 LIMITED　前から"
   ],
   [
    "3_nose",
-   "LIMITED　グリルとライト"
+   "2002年8月 RS200 LIMITED　グリルとライト"
   ],
   [
    "3_rear34",
-   "LIMITED　後ろから"
+   "2002年8月 RS200 LIMITED　後ろから"
   ],
   [
    "3_side",
-   "LIMITED　真横"
+   "2002年8月 RS200 LIMITED　真横"
   ],
   [
    "3_wheel",
-   "LIMITED　ホイール"
+   "2002年8月 RS200 LIMITED　ホイール"
   ],
   [
    "3_shift",
-   "LIMITED　シフトまわり"
+   "2002年8月 RS200 LIMITED　シフトまわり"
   ],
   [
    "4_front34",
-   "2003年8月〜　前から"
+   "2003年8月〜 RS200 Z EDITION　前から"
   ],
   [
    "4_nose",
-   "2003年8月〜　グリルとライト"
+   "2003年8月〜 RS200 Z EDITION　グリルとライト"
   ],
   [
    "4_rear34",
-   "2003年8月〜　後ろから"
+   "2003年8月〜 RS200 Z EDITION　後ろから"
   ],
   [
    "4_tail",
-   "2003年8月〜　テールランプ"
+   "2003年8月〜 RS200 Z EDITION　テールランプ"
   ],
   [
    "4_studio_front",
-   "2003年8月〜　スタジオ・前"
+   "2003年8月〜 RS200 Z EDITION　スタジオ・前"
   ],
   [
    "5_front34",
-   "LIMITED II　前から"
+   "2003年8月 RS200 LIMITED II　前から"
   ],
   [
    "5_nose",
-   "LIMITED II　グリルとライト"
+   "2003年8月 RS200 LIMITED II　グリルとライト"
   ],
   [
    "5_rear34",
-   "LIMITED II　後ろから"
+   "2003年8月 RS200 LIMITED II　後ろから"
   ],
   [
    "5_driver",
-   "LIMITED II　運転席"
+   "2003年8月 RS200 LIMITED II　運転席"
   ],
   [
    "5_meter",
-   "LIMITED II　メーター"
+   "2003年8月 RS200 LIMITED II　メーター"
   ],
   [
    "5_studio_front",
-   "LIMITED II　スタジオ・前"
+   "2003年8月 RS200 LIMITED II　スタジオ・前"
   ],
   [
    "5_studio_rear",
-   "LIMITED II　スタジオ・後ろ"
+   "2003年8月 RS200 LIMITED II　スタジオ・後ろ"
   ]
  ],
  "model": [
   "data/car_0.txt",
-  "data/car_1.txt"
+  "data/car_1.txt",
+  "data/car_2.txt"
  ],
- "bytes": 11796524
+ "bytes": 12604716
 };
 const IN={
  "lea": [

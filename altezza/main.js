@@ -144,20 +144,28 @@ on('paints',b=>{if(b.dataset.fin)finishBody(b.dataset.fin==='matte');else if(b.d
 fillDet($('detRow'),$('detPart'),curDet);fillDet($('panRow'),$('panPart'),null);
 // ---------- 年式とホイール ----------
 const NODES={},WH={type:null,color:'std'},WCOL=[{id:'std',name:'標準の色',short:'標準',dot:CFG.wheelDot||'#a9acb0'},{id:'silver',name:'シルバー',short:'シルバー',dot:'#c9cbce',c:[.56,.57,.58],m:.9,r:.28},{id:'gun',name:'ガンメタ',short:'ガンメタ',dot:'#3a3d42',c:[.115,.118,.125],m:.9,r:.34},{id:'bronze',name:'ブロンズ',short:'ブロンズ',dot:'#8a6a3c',c:[.42,.30,.14],m:1,r:.32},{id:'black',name:'マットブラック',short:'ブラック',dot:'#141416',c:[.03,.03,.032],m:.3,r:.55},{id:'white',name:'ホワイト',short:'ホワイト',dot:'#e8e8e6',c:[.80,.80,.79],m:0,r:.35}],WM={};
-function showGroups(){for(const g in NODES){let v=true;if(g.startsWith('wh_'))v=g==='wh_'+WH.type;else if(g.includes(':'))v=!!curYear&&curYear.show.includes(g);NODES[g].forEach(o=>o.visible=v)}dirty()}
+const wheelG=t=>{const w=CFG.wheels.find(w=>w[0]===t);return(w&&w[2])||['wh_'+t]};   // その型で出すグループ。タイヤなどを型どうしで共有する車は CFG.wheels の3つ目に書く
+function showGroups(){const wg=wheelG(WH.type);for(const g in NODES){let v=true;if(g.startsWith('wh_'))v=wg.includes(g);else if(g.includes(':'))v=!!curYear&&curYear.show.includes(g);NODES[g].forEach(o=>o.visible=v)}dirty()}
 function setWheel(t,c){if(t)WH.type=t;if(c)WH.color=c;const W=WCOL.find(w=>w.id===WH.color);
   if(carRoot)carRoot.traverse(o=>{if(!o.isMesh||!o.userData.rim)return;o.material=WH.color==='std'?o.userData.src:(WM[W.id]=WM[W.id]||ao(P(W.c,W.m,W.r,cc(W.id==='black'?0:.5,.08))))});
   showGroups();$('wheelRow').querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===WH.type));$('wheelRow').querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===WH.color));applyEnvK()}
 $('wheelRow').innerHTML=CFG.wheels.map(w=>`<button class="chip type" data-type="${w[0]}">${esc(w[1])}</button>`).join('')+'<span class="sep"></span>'+WCOL.map(chip).join('');
 on('wheelRow',b=>b.dataset.type?setWheel(b.dataset.type):setWheel(null,b.dataset.id));
 // 年式で仕上げが変わる材質（ライトの内枠・銀の帯・濃いガラスなど）を差し替える
-function yearMats(y){if(!carRoot)return;const R=y.mats||{};carRoot.traverse(o=>{const n=o.userData.mn;if(!n||n.startsWith('PAINT'))return;const[b,g]=n.split('#'),q=R[b]?R[b]+(g?'#'+g:''):n,s=mat(q);if(o.userData.src!==s)o.material=o.userData.src=s});DET.forEach(d=>setDet(d))}
-function setYear(id,first){const y=CFG.years.find(y=>y.id===id);curYear=y;$('yearRow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+function yearMats(y){if(!carRoot)return;const R=y.mats||{};carRoot.traverse(o=>{const n=o.userData.mn;if(!n||n.startsWith('PAINT'))return;const[b,g]=n.split('#'),q=g&&R[n]?R[n]:R[b]?R[b]+(g?'#'+g:''):n,s=mat(q);if(o.userData.src!==s)o.material=o.userData.src=s});DET.forEach(d=>setDet(d))}
+// 時期（era）を持つ車は「時期」と「グレード」の2段で選ぶ。時期を替えたときは、同じグレードがあればそれを、なければその時期の代表（def）を選ぶ
+const ERA=CFG.years&&CFG.years.some(y=>y.era)?[...new Set(CFG.years.map(y=>y.era))]:null,inEra=e=>CFG.years.filter(y=>y.era===e),yChip=y=>`<button class="chip" data-id="${y.id}"><span class="dot" style="background:${y.dot}"></span><span class="lf">${esc(y.tab)}</span><span class="ls">${esc(y.short)}</span></button>`;let curEra=null;
+const reveal=row=>{const b=row.querySelector('[aria-pressed=true]');if(!b||!row.clientWidth)return;const l=b.offsetLeft-row.offsetLeft,w=row.clientWidth;if(row.offsetParent&&getComputedStyle(row).position!=='static'){const x=b.offsetLeft;if(x<row.scrollLeft+8||x+b.offsetWidth>row.scrollLeft+w-8)row.scrollLeft=x-(w-b.offsetWidth)/2}else if(l<row.scrollLeft||l+b.offsetWidth>row.scrollLeft+w)row.scrollLeft=l-(w-b.offsetWidth)/2};   // 選んだ物が列の外なら見える所へ寄せる
+function markYear(y){const yr=$('yearRow'),gr=$('gradeRow');if(!ERA){yr.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===y.id));return}
+  if(y.era!==curEra){curEra=y.era;gr.innerHTML=inEra(y.era).map(yChip).join('');gr.scrollLeft=0}
+  yr.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era===y.era));gr.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===y.id));reveal(yr);reveal(gr)}
+function setYear(id,first){const y=CFG.years.find(y=>y.id===id);curYear=y;markYear(y);
   $('yearNote').innerHTML=`<div><b>${esc(y.name)}</b><p>${esc(y.sum)}</p></div><ul>${y.pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;yearMats(y);if(y.wheel!==WH.type)WH.color='std';setWheel(y.wheel);
   // 自分で選んだ色は、その年式にもあれば（またはラッピングなら）引き継ぐ。なければその年式の代表色にする
   const keep=ownPaint&&(!y.colors||y.colors.includes(curPaint.id)||!STOCK.includes(curPaint));if(y.color&&!keep){ownPaint=false;paintBody(y.color)}fillPaints(y);fillDet($('detRow'),$('detPart'),curDet);setLamps(lampsOn);
   if(location.hash!=='#'+id&&!first)try{history.replaceState(null,'','#'+id)}catch(e){}resize()}
-if(CFG.years){$('yearRow').innerHTML=CFG.years.map(y=>`<button class="chip" data-id="${y.id}"><span class="dot" style="background:${y.dot}"></span><span class="lf">${esc(y.tab)}</span><span class="ls">${esc(y.short)}</span></button>`).join('');on('yearRow',b=>setYear(b.dataset.id))}
+if(CFG.years){$('yearRow').innerHTML=ERA?ERA.map(e=>`<button class="chip type" data-era="${esc(e)}"><span class="lf">${esc(e)}</span><span class="ls">${esc((CFG.eras||{})[e]||e)}</span></button>`).join(''):CFG.years.map(yChip).join('');
+  on('yearRow',b=>{if(!ERA)return setYear(b.dataset.id);const L=inEra(b.dataset.era);setYear((L.find(y=>y.tab===curYear.tab)||L.find(y=>y.def)||L[0]).id)});if(ERA)on('gradeRow',b=>setYear(b.dataset.id))}
 // ---------- 視点 ----------
 let fitK=1,cab=null;const spin=$('spin');
 const stopSpin=()=>{controls.autoRotate=false;spin.setAttribute('aria-pressed','false')};
@@ -206,7 +214,7 @@ function setLight(id){const L=LIGHTS.find(l=>l.id===id);if(!L)return;lightsEl.qu
     if(cur()){apply(cache[id]);note.textContent=L.note}}).catch(()=>{note.textContent='照明の読み込みに失敗しました'})}
 on('lights',b=>setLight(b.dataset.id));setLight('sunny');setPaint(curPaint.id);
 // ---------- 操作パネル ----------
-const TABS=[...(CFG.years?[['yearRow','年式','yearNote']]:[]),['paints','ボディ','panPart','panRow'],['detRow','部品の色','detPart'],['wheelRow','ホイール'],['lights','照明','lightNote']],tabsEl=$('tabs');
+const TABS=[...(!CFG.years?[]:!ERA?[['yearRow','年式','yearNote']]:ERA.length<2?[['gradeRow','グレード','yearNote']]:[['yearRow','年式・グレード','gradeRow','yearNote']]),['paints','ボディ','panPart','panRow'],['detRow','部品の色','detPart'],['wheelRow','ホイール'],['lights','照明','lightNote']],tabsEl=$('tabs');
 tabsEl.innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 const openTab=k=>{TABS.forEach(t=>t.forEach((id,i)=>{if(i!==1)$(id).hidden=t[0]!==k}));if(k==='paints')showPan();tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===k))};
 on('tabs',b=>openTab(b.dataset.t));openTab(TABS[0][0]);
