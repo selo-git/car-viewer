@@ -67,6 +67,8 @@ button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--in
 #g-prev{left:max(12px,env(safe-area-inset-left,0px))}#g-next{right:max(12px,env(safe-area-inset-right,0px))}
 #g-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));min-height:44px}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lights,.tabs,.views{position:relative;z-index:0;isolation:isolate;touch-action:pan-x;overscroll-behavior-x:contain}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .ls{display:none}
 .rowlab{display:block;flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--ink);width:4em;text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:2px}.tabs::-webkit-scrollbar{display:none}
@@ -632,6 +634,28 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const step=d=>{const n=Math.max(0,Math.min(SHOTS.length-1,Math.round(track.scrollLeft/track.clientWidth)+d));track.scrollTo({left:n*track.clientWidth,behavior:calm?'auto':'smooth'})};
 document.getElementById('g-prev').onclick=()=>step(-1);document.getElementById('g-next').onclick=()=>step(1);document.getElementById('g-close').onclick=closeGal;
 addEventListener('keydown',e=>{if(gal.hidden)return;if(e.key==='Escape')closeGal();else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+// ---------- ボタン列の横移動 ----------
+// 指で払ったとき、まず端末の標準スクロールに任せる。始まらなければ（iPhone で最初に開いた直後に起きる）自前で動かす。マウスはドラッグと縦ホイールで動かせる
+function dragX(el){
+  let x0=0,y0=0,s0=0,t0=0,xl=0,tl=0,v=0,n=0,st=0,raf=0,late=0,block=false;   // st 0=様子見 1=標準に任せる 2=自前で動かす
+  const over=()=>el.scrollWidth>el.clientWidth+1,still=()=>Math.abs(el.scrollLeft-s0)<=1;
+  const begin=(e,t)=>{cancelAnimationFrame(raf);clearTimeout(late);x0=xl=e.clientX;y0=e.clientY;t0=tl=t;s0=el.scrollLeft;v=0;n=0;st=over()?0:1;block=false};
+  const speed=(x,t)=>{const dt=Math.max(1,t-tl);v=.7*(x-xl)/dt+.3*v;xl=x;tl=t};
+  const take=x=>{st=2;x0=x;s0=el.scrollLeft;block=true;el.classList.add('dragging')};
+  const glide=()=>{if(calm)return;let p=el.scrollLeft,last=performance.now();const f=now=>{const dt=Math.min(40,now-last);last=now;v*=Math.exp(-dt/325);p-=v*dt;el.scrollLeft=p;if(Math.abs(v)>.02&&p>0&&p<el.scrollWidth-el.clientWidth)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+  const end=t=>{el.classList.remove('dragging');const own=st===2,quick=st===0&&Math.abs(xl-x0)>14;st=1;if(own){if(t-tl<90)glide()}else if(quick)late=setTimeout(()=>{if(still()){el.scrollLeft=s0-(xl-x0);glide()}},70)};   // 素早く払っただけで標準スクロールが動かなかった場合
+  el.addEventListener('touchstart',e=>{if(e.touches.length===1)begin(e.touches[0],e.timeStamp);else st=1},{passive:true});
+  el.addEventListener('touchmove',e=>{if(st===1)return;const p=e.touches[0],dx=p.clientX-x0,dy=p.clientY-y0;speed(p.clientX,e.timeStamp);
+    if(st===0){n++;if(!still()||(n<4&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx))){st=1;return}if(n<5||Math.abs(dx)<20||e.timeStamp-t0<80)return;take(p.clientX)}
+    if(e.cancelable)e.preventDefault();el.scrollLeft=s0-(p.clientX-x0)},{passive:false});
+  el.addEventListener('touchend',e=>end(e.timeStamp));el.addEventListener('touchcancel',()=>{el.classList.remove('dragging');st=1});
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)begin(e,e.timeStamp)});
+  el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!(e.buttons&1)||st===1)return;speed(e.clientX,e.timeStamp);if(st===0){if(Math.abs(e.clientX-x0)<6)return;take(e.clientX);try{el.setPointerCapture(e.pointerId)}catch(x){}}el.scrollLeft=s0-(e.clientX-x0)});
+  el.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&st===2)end(e.timeStamp)});
+  el.addEventListener('click',e=>{if(block){block=false;e.stopPropagation();e.preventDefault()}},true);   // 払った指を離しただけでは選ばない
+  el.addEventListener('wheel',e=>{if(!over()||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();cancelAnimationFrame(raf);el.scrollLeft+=e.deltaY*(e.deltaMode===1?24:1)},{passive:false});
+}
+document.querySelectorAll('.lights,.tabs,.views').forEach(dragX);
 const ro=new ResizeObserver(resize);ro.observe(topEl);ro.observe(stage);ro.observe(botEl);resize();
 renderer.setAnimationLoop(()=>{if(!gal.hidden)return;controls.update();renderer.render(scene,camera)});
 }
