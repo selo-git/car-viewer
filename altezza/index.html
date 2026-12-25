@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>アルテッツァ RS200 6MT 3D</title>
+<meta name="description" content="トヨタ アルテッツァ RS200 6速MT（SXE10）を回して見られる3Dビューアー。2000年5月・2001年5月・2002年LIMITED・2003年8月・2003年LIMITED IIの5仕様を切り替えて、グリル・灯火・内装・メーターの違いを見比べられる。年式ごとの純正色、ラッピング・PPFへの塗り替え、部品別の色替え、照明の切り替え、右ハンドルの車内視点、レンダー画像の一覧がある。暗い画面に実写調の車が大きく表示される。カーコンフィギュレーター、3Dカーモデル。">
+<meta property="og:title" content="トヨタ アルテッツァ RS200（6速MT）">
+<meta property="og:description" content="2000年5月・2001年5月・2002年 LIMITED・2003年8月・2003年 LIMITED II の5仕様を切り替えて見比べられます。塗り替え、照明、右ハンドルの車内視点。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://selo-git.github.io/car-viewer/altezza/">
+<meta property="og:image" content="https://selo-git.github.io/car-viewer/altezza/images/0_lineup_front34.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<div id="stage" aria-label="トヨタ アルテッツァ RS200（6速MT）の3Dモデル。ドラッグで回転、ホイールやピンチで拡大縮小"></div>
+<header class="top">
+  <div>
+    <h1>トヨタ アルテッツァ RS200（6速MT）</h1>
+    <p class="sub">2000年以降の5つの仕様を切り替えて見比べられます（右ハンドルの日本仕様）。ドラッグで回転、ホイールやピンチで拡大。「車内」で運転席にも座れます。</p>
+  </div>
+  <div class="views">
+    <button id="v-front">前</button><button id="v-side">横</button><button id="v-rear">後ろ</button><button id="v-cabin" aria-pressed="false">車内</button>
+    <button id="spin" aria-pressed="true">自動回転</button><button id="lampB" aria-pressed="false">ライト</button><button id="shots">レンダー画像</button>
+    <button id="panel" class="chip" aria-expanded="true" aria-controls="bottomPanel"><span class="ic" aria-hidden="true">▾</span><span class="lf">パネルを閉じる</span><span class="ls">閉じる</span></button>
+  </div>
+</header>
+<div id="load"><div class="box"><div id="loadText">モデルを読み込み中…</div><div class="bar"><i id="loadBar"></i></div><div id="err"></div></div></div>
+<div class="bottom" id="bottomPanel">
+  <div class="row parts" id="cabRow" hidden></div>
+  <div id="yearNote" hidden></div>
+  <div class="row parts" id="yearRow" hidden></div>
+  <div class="row parts" id="panPart" hidden></div>
+  <div class="row" id="paints" hidden></div>
+  <div class="row" id="panRow" hidden></div>
+  <div class="row parts" id="detPart" hidden></div>
+  <div class="row" id="detRow" hidden></div>
+  <div class="row" id="wheelRow" hidden></div>
+  <div class="row" id="lights" hidden></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="meta"><span id="lightNote" hidden></span><a href="../">車の一覧へ</a><details id="credit"><summary>モデルの出典と注意</summary><p>車体の土台は <a href="https://sketchfab.com/3d-models/e9777dc7665f4a4c9aeb255e78cdeda4">Lexus IS300/Toyota Altezza 2003（szymonpasterczyk、CC BY 4.0）</a>、内装と細部の一部は <a href="https://sketchfab.com/3d-models/c4c34ef6a690489a9db7c76f4d2fb544">Toyota Altezza SXE10 BDB（takeoverteam、CC BY 4.0）</a>。これを年式ごとの日本仕様へ作り替え、灯火・グリル・エンブレム・ホイール・タイヤ・内装・メーターなどを作り直しています。背景と照明は <a href="https://polyhaven.com">Poly Haven（CC0）</a>。個人の趣味の制作物で、トヨタ自動車とは関係ありません。塗装色は写真をもとにした再現で、実物の色見本ではありません。ナンバーの位置の板は展示用の架空の表示で、上の数字は見分けるための発売年月です。</p></details></div>
+</div>
+<div id="gal" hidden role="dialog" aria-label="レンダー画像">
+  <div class="track" id="track" tabindex="0"></div>
+  <button id="g-prev" aria-label="前の画像">‹</button><button id="g-next" aria-label="次の画像">›</button><button id="g-close">閉じる</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-FassWWYNEPQsuRQm+59KIMcDetEc30bNyE9yfx16Ok8lvoowyH81LtrPmLWltJMh" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js" integrity="sha384-+PLsQO4w3MDw9j/BIfI39FwkHgP529+6lUuQU4q5vUyzd5lGB+3wKmIGIME+XvCF" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="materials.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
