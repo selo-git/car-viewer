@@ -5786,6 +5786,130 @@ const CFG={
   [
    "era4_rear",
    "2019年12月〜 後ろ"
+  ],
+  [
+   "detail_int",
+   "370GT 運転席まわり（布 ブラック）"
+  ],
+  [
+   "int_meter",
+   "メーター"
+  ],
+  [
+   "int_console",
+   "センターコンソール"
+  ],
+  [
+   "int_seat",
+   "前席（布 ブラック）"
+  ],
+  [
+   "int_rear",
+   "後席（布 ブラック）"
+  ],
+  [
+   "int_pedal",
+   "足元"
+  ],
+  [
+   "ts_driver",
+   "Type S 運転席"
+  ],
+  [
+   "ts_pedal",
+   "Type S のアルミペダル"
+  ],
+  [
+   "ts_seat",
+   "Type S 専用本革"
+  ],
+  [
+   "hv_meter",
+   "HYBRID のメーター"
+  ],
+  [
+   "a250_dash",
+   "A Package の計器盤"
+  ],
+  [
+   "in_sue_dash",
+   "スエード調 ベージュ"
+  ],
+  [
+   "in_sue_seat",
+   "スエード調の前席"
+  ],
+  [
+   "in_leaG_dash",
+   "本革 ブラック"
+  ],
+  [
+   "in_leaG_seat",
+   "本革 ブラックの前席"
+  ],
+  [
+   "in_leaC_dash",
+   "本革 ベージュ"
+  ],
+  [
+   "in_leaC_seat",
+   "本革 ベージュの前席"
+  ],
+  [
+   "in_leaC_rear",
+   "本革 ベージュの後席"
+  ],
+  [
+   "in_saP_dash",
+   "セミアニリン ブラウンと銀粉本木目"
+  ],
+  [
+   "in_saP_seat",
+   "セミアニリンの前席"
+  ],
+  [
+   "in_saP_rear",
+   "セミアニリンの後席"
+  ],
+  [
+   "cool_dash",
+   "クールの白い本革"
+  ],
+  [
+   "cool_seat",
+   "クールの前席"
+  ],
+  [
+   "cool_rear",
+   "クールの後席"
+  ],
+  [
+   "vip_rearseat",
+   "370VIP の後席"
+  ],
+  [
+   "vip_arm",
+   "VIP の肘掛け"
+  ],
+  [
+   "vip_armopen",
+   "肘掛けの小物入れ"
+  ],
+  [
+   "vip_shade",
+   "リヤ電動サンシェード"
+  ],
+  [
+   "v250_rearseat",
+   "250VIP の後席"
+  ],
+  [
+   "sunroof_in",
+   "サンルーフの車内側"
+  ],
+  [
+   "bose_shelf",
+   "後ろの棚と BOSE"
   ]
  ],
  "model": [
