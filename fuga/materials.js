@@ -34,6 +34,15 @@ const wood=(m,a,b,c,ax='')=>patch(world(m),`w${a}${b}${c}${ax}`,sh=>frag(sh,'col
 vec3 A=vec3(${a.map(f)}),B=vec3(${b.map(f)}),Q=vec3(${c.map(f)});vec3 w=t<.52?mix(A,B,t/.52):mix(B,Q,(t-.52)/.48);vec3 p=vWp*vec3(30.,1500.,1500.);float pk=1.-smoothstep(.4,1.4,length(fwidth(p)));w*=1.-.32*pk*smoothstep(.5,.75,vn(p));diffuseColor.rgb=w;}`.replace(/vWp/g,WAX[ax]||'vWp')));
 const uvv=m=>m.userData.uvv?m:(m.userData.uvv=1,patch(m,'uvv',sh=>{head(sh,'varying vec2 vTu;','varying vec2 vTu;');vert(sh,'vTu=uv;')}));
 const stitch=m=>patch(uvv(m),'st',sh=>frag(sh,'clipping_planes_fragment','{float a=abs(fract(vTu.y)-.5);if(a>.40||abs(vTu.x)>.46)discard;}'));
+// 縫い目2: 実物の寸法の糸（u 1=1.47mm, 1針 4.6mm）。両端の細い丸い粒と黒い針穴。遠くでは1本の線に溶ける
+const stitch2=m=>patch(uvv(world(m)),'st2',sh=>{
+  frag(sh,'clipping_planes_fragment',`float stY=abs(fract(vTu.y)-.5)*4.6,stX=abs(vTu.x)*1.47,stF=smoothstep(.25,.8,fwidth(vTu.y)),stP=fwidth(vTu.x)*1.47,stR=max(mix(.70*sqrt(max(0.,1.-pow(stY/1.95,3.5))),.60,stF),.5*min(stP,2.));if(stX>stR&&(stF>.5||length(vec2(stX,2.3-stY))>.42))discard;`);
+  frag(sh,'color_fragment','if(stX>stR)diffuseColor.rgb*=.12;');
+  frag(sh,'normal_fragment_maps','{float k=1.-smoothstep(.15,.7,stP);if(k>.01&&stX<stR)normal=bumpN(normal,-vViewPosition,sqrt(max(0.,stR*stR-stX*stX))*.0008*k);}');});
+// 穴あきの板・網: 千鳥の穴。ax='uv' か、面を見る向き（three の軸 x,y,z）。k=長さ1あたりの穴の数, r=穴の半径÷間隔, c=穴の色, h=縁の丸みの深さ
+const holes=(m,ax,k,r,c,h=.0004)=>patch(world(ax=='uv'?uvv(m):m),`ho${ax}${k}${r}${c}${h}`,sh=>{
+  frag(sh,'color_fragment',`vec2 hoQ=${{uv:'vTu',x:'vWp.zy',y:'vWp.xz',z:'vWp.xy'}[ax]}*${f(k)};const vec2 hoS=vec2(1.,1.7320508);float hoD=min(length((fract(hoQ/hoS)-.5)*hoS),length((fract(hoQ/hoS+.5)-.5)*hoS)),hoW=length(fwidth(hoQ)),hoF=smoothstep(.40,1.,hoW),hoM=smoothstep(${f(r)}-.07-hoW*.4,${f(r)}+.07+hoW*.4,hoD);diffuseColor.rgb=mix(vec3(${c.map(f)}),diffuseColor.rgb,mix(hoM,${f(1-3.6276*r*r)},hoF));`);
+  frag(sh,'normal_fragment_maps',`if(hoF<.99)normal=bumpN(normal,-vViewPosition,hoM*${f(h)}*(1.-hoF));`);});
 const texl=new THREE.TextureLoader(),TX={};
 function tex(u,srgb=true){if(TX[u])return TX[u];const t=texl.load(u);t.flipY=false;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return TX[u]=t}
 // 生のUVで敷き詰める絵。k=UV 1 の中で繰り返す回数
@@ -82,12 +91,12 @@ DEF.SCR_INFO=()=>pict('images/info.jpg',.65,.25,{roughness:.12,...cc(.6)});DEF.S
 const cloth=(m,kind,lo,hi,c)=>patch(uvv(m),`cl${kind}${lo}${hi}${c}`,sh=>frag(sh,'color_fragment',`{vec2 q=vTu/32.;float w=length(fwidth(q))/${f(c)};float k=1.-smoothstep(.25,.9,w);
 ${kind==='grid'?`float s=sin(q.x*3.14159/${f(c)})*sin(q.y*3.14159/${f(c)});float m=mix(.5,smoothstep(-.30,.30,s),k);float th=1.-smoothstep(.25,.9,length(fwidth(q))/.0012);diffuseColor.rgb=mix(vec3(${lo.map(f)}),vec3(${hi.map(f)}),m)*(1.+th*.35*(abs(sin((s>0.?q.y:q.x)*3.14159/.00115))-.64));`
 :`float r=abs(sin(q.y*3.14159/${f(c)}));diffuseColor.rgb=mix(vec3(${lo.map(f)}),vec3(${hi.map(f)}),mix(.62,smoothstep(.10,.80,r),k));`}}`));
-// 車種ごとの追加（config.js の mats / glass / pics）。mats: [色,金属,粗さ,{cc:[強さ,粗さ],grain:[細かさ,深さ,むら],prism:[細かさ,深さ],em:[色,強さ],lamp:[消灯,点灯],stitch:1,cloth:[種類,暗,明,間隔],env:反射の強さ,map:[色の倍率の絵,法線の絵,繰り返し,法線の強さ],amap:透ける形の絵,alpha:濃さ,wood:[暗,中,明],silverwood:[地,筋目,銀],axis:木目の向き（'z'=前後, 'c'=面の傾きに沿う。省略=横）}]
+// 車種ごとの追加（config.js の mats / glass / pics）。mats: [色,金属,粗さ,{cc:[強さ,粗さ],grain:[細かさ,深さ,むら],prism:[細かさ,深さ],em:[色,強さ],lamp:[消灯,点灯],stitch:1か2,holes:[向き,1あたりの数,穴の半径÷間隔,穴の色,深さ],cloth:[種類,暗,明,間隔],env:反射の強さ,map:[色の倍率の絵,法線の絵,繰り返し,法線の強さ],label:1（文字の一覧の絵を、色を掛けて貼る）,amap:透ける形の絵,alpha:濃さ,wood:[暗,中,明],silverwood:[地,筋目,銀],axis:木目の向き（'z'=前後, 'c'=面の傾きに沿う。省略=横）}]
 // glass: [濃さ,色,[遮光帯の下端,上端]か null,[点灯色,消灯時,点灯時]]
 for(const n in CFG.glass||{})GLASS[n]=()=>{const[o,c,top,l]=CFG.glass[n],m=glassM(o,c,top);if(l){m.emissive=C(...l[0]);lamp(m,l[1],l[2])}return m};
 for(const n in CFG.mats||{})DEF[n]=()=>{const[c,me,ro,o={}]=CFG.mats[n];let m=P(c,me,ro,{...(o.cc?cc(...o.cc):{}),...(o.em?{emissive:C(...o.em[0]),emissiveIntensity:o.em[1]}:{}),...(o.env!==undefined?{envMapIntensity:o.env}:{}),...(o.spec!==undefined?{specularIntensity:o.spec}:{})});
-  if(o.map){const[u,nu,k,z=1]=o.map;m.map=texR(u,k);if(nu){m.normalMap=texR(nu,k);m.normalScale=new THREE.Vector2(z,z)}}if(o.amap){m.alphaMap=tex(o.amap,false);m.transparent=true;m.depthWrite=false}if(o.alpha){m.transparent=true;m.opacity=o.alpha;m.depthWrite=false}if(o.wood)m=wood(m,...o.wood,o.axis);if(o.silverwood)m=silverwood(m,...o.silverwood,o.axis);
-  if(o.grain)m=grain(m,...o.grain);if(o.prism)m=prism(m,...o.prism);if(o.stitch)m=stitch(m);if(o.cloth)m=cloth(m,...o.cloth);if(o.lamp)m=lamp(m,...o.lamp);return m};
+  if(o.map){const[u,nu,k,z=1]=o.map;m.map=texR(u,k);if(nu){m.normalMap=texR(nu,k);m.normalScale=new THREE.Vector2(z,z)}}if(o.label){m.map=tex('images/labels.png');m.transparent=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=-1}if(o.amap){m.alphaMap=tex(o.amap,false);m.transparent=true;m.depthWrite=false}if(o.alpha){m.transparent=true;m.opacity=o.alpha;m.depthWrite=false}if(o.wood)m=wood(m,...o.wood,o.axis);if(o.silverwood)m=silverwood(m,...o.silverwood,o.axis);
+  if(o.grain)m=grain(m,...o.grain);if(o.prism)m=prism(m,...o.prism);if(o.stitch)m=o.stitch==2?stitch2(m):stitch(m);if(o.holes)m=holes(m,...o.holes);if(o.cloth)m=cloth(m,...o.cloth);if(o.lamp)m=lamp(m,...o.lamp);return m};
 // pics: [絵, 光る部分の絵（省略=同じ絵）, 光の強さ, 絵の明るさ, 粗さ, 金属, つや]
 for(const n in CFG.pics||{})DEF[n]=()=>{const[u,e,i,d,r,me=0,k=0]=CFG.pics[n];return new THREE.MeshPhysicalMaterial({map:tex(u),color:C(d,d,d),metalness:me,roughness:r,emissive:C(1,1,1),emissiveMap:tex(e||u),emissiveIntensity:i,...(k?cc(k):{})})};
 const MC={};

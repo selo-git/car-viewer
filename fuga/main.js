@@ -147,8 +147,9 @@ const NODES={},WH={type:null,color:'std'},WCOL=[{id:'std',name:'標準の色',sh
 const wheelG=t=>{const w=CFG.wheels.find(w=>w[0]===t);return(w&&w[2])||['wh_'+t]};   // その型で出すグループ。タイヤなどを型どうしで共有する車は CFG.wheels の3つ目に書く
 // 選べる装備（CFG.opts）を持つ車では、グループ名の「:」より後ろが印の組（+ でつなぐ）。仕様の印（tags）と選んだ状態の印（show）に全部あれば見せる
 const OPTS=CFG.opts||[],OPT={},OWN={},stOf=(k,v)=>OPTS.find(o=>o.id===k).states.find(q=>q.id===v),chosen=()=>OPTS.filter(o=>OPT[o.id]).map(o=>stOf(o.id,OPT[o.id]));let LIFT=0;
+const AO2=[];   // 動く部品の位置で陰が変わる面: [ふだんの陰, CFG.ao2 の印があるときの陰]
 function showGroups(){const wg=wheelG(WH.type),T=new Set([...((curYear&&curYear.tags)||[]),...chosen().flatMap(q=>q.show)]),has=m=>m.split('+').every(t=>T.has(t));
-  for(const g in NODES){const[b,m]=g.split(':');let v=true;if(g.startsWith('wh_'))v=wg.includes(b)&&(!m||has(m));else if(m)v=(!!curYear&&!!curYear.show&&curYear.show.includes(g))||has(m);NODES[g].forEach(o=>o.visible=v)}dirty()}
+  for(const g in NODES){const[b,m]=g.split(':');let v=true;if(g.startsWith('wh_'))v=wg.includes(b)&&(!m||has(m));else if(m)v=(!!curYear&&!!curYear.show&&curYear.show.includes(g))||has(m);NODES[g].forEach(o=>o.visible=v)}AO2.forEach(o=>o.geometry.setAttribute('_ao',o.userData.ao2[T.has(CFG.ao2)?1:0]));dirty()}
 // 車高の違う仕様: 車輪とブレーキ（axle）はそのまま、ほかを lift だけ持ち上げる。rear は後輪をさらに内へ寄せる量
 function seatCar(y){LIFT=y.lift||0;const r=y.rear||0;for(const g in NODES)NODES[g].forEach(o=>{const u=o.userData,p=u.p0=u.p0||o.position.clone();o.position.copy(p);if(!/^(wh_|axle)/.test(g))o.position.y+=LIFT;else if(r&&p.z<0)o.position.x-=Math.sign(p.x)*r})}
 function setWheel(t,c){if(t)WH.type=t;if(c)WH.color=c;const W=WCOL.find(w=>w.id===WH.color);
@@ -210,6 +211,7 @@ async function loadModel(){let got=0,txt='';for(const f of CFG.model)txt+=(await
 loadModel().then(g=>{
   const car=g.scene,by={};DET.forEach(d=>d.mats.forEach(m=>by[m]=d));
   car.traverse(o=>{let q=o;while(q&&!q.userData.g)q=q.parent;const G=q?q.userData.g:'base';if(o.userData.g)(NODES[G]=NODES[G]||[]).push(o);if(!o.isMesh)return;
+    const ga=o.geometry.attributes;if(ga._ao2){o.userData.ao2=[ga._ao,ga._ao2];o.geometry.deleteAttribute('_ao2');AO2.push(o)}
     const mn=o.material.name,gl=!!GLASS[mn.split('#')[0]];o.material=mn.startsWith('PAINT')?ao(DC.body0=DC.body0||paintM()):mat(mn);o.userData.src=o.material;o.userData.mn=mn;const clr=!gl&&o.material.transparent;o.castShadow=!gl&&!clr;o.receiveShadow=!gl;if(gl)o.renderOrder=2;if(clr)o.renderOrder=1;
     if(CFG.rim.includes(mn)&&G.startsWith('wh_'))o.userData.rim=1;const d=by[mn];if(d&&!(d.only&&!d.only.test(G)))d.mesh.push(o)});
   carRoot=car;scene.add(car);DET.forEach(d=>setDet(d));setPaint(curPaint.id);
