@@ -84,7 +84,7 @@ const applyU=(U,Q)=>{U.cFace.value.set(...Q.face);U.cMid.value.set(...Q.mid);U.c
 const PU=makeU(),paintMats=[];let curPaint=STOCK.find(p=>p.id===CFG.color)||STOCK[0],bodyMatte=false;
 const matte=m=>{m.roughness=Math.max(m.roughness,.45);if(m.clearcoat>0)m.clearcoatRoughness=Math.max(m.clearcoatRoughness,.45);return m};
 function paintM(U=PU,Q=curPaint){
-  const m=P([1,1,1],Q.metal,Q.rough,cc(1,Q.cc));m.specularIntensity=Q.spec??1;if(U===PU){paintMats.push(m);if(bodyMatte)matte(m)}
+  const m=P([1,1,1],Q.metal,Q.rough,cc(1,Q.cc));m.specularIntensity=Q.spec??1;m.userData.paint=1;if(CFG.paintTone)vivid(m,CFG.paintTone);if(U===PU){paintMats.push(m);if(bodyMatte)matte(m)}
   return patch(world(m),'paint',sh=>{Object.assign(sh.uniforms,U);head(sh,'','uniform vec3 cFace;uniform vec3 cMid;uniform vec3 cFlop;uniform float uGlit;uniform vec3 uGC;');
     frag(sh,'normal_fragment_maps',`{float q=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.);float t=pow(1.-q,1.25);vec3 pc=t<.4?mix(cFace,cMid,t/.4):mix(cMid,cFlop,(t-.4)/.6);
 if(metalnessFactor>.2){vec3 g=vWp*900.;float k=1.-smoothstep(.5,1.5,length(fwidth(g)));if(k>.01)pc*=1.+(h13(floor(g))-.5)*.9*k;}
@@ -101,13 +101,15 @@ const mix=['conic-gradient(#8a8d91,#2ab0c4,#3a2f9a,#8a8d91)'],BODY={id:'body',na
 const FIN=[{id:'silver',name:'クローム',short:'クローム',dot:'linear-gradient(135deg,#f4f4f5,#9b9ea3)'},{id:'dark',name:'ダーククローム',short:'ダーククローム',dot:'linear-gradient(135deg,#6a6d72,#26282b)'},{id:'gloss',name:'グロスブラック',short:'艶黒',dot:'#050506'},{id:'satin',name:'艶消しブラック',short:'艶消し黒',dot:'#1a1b1d'},{id:'carbon_g',name:'カーボン調（艶あり）',short:'カーボン艶あり',dot:'repeating-linear-gradient(45deg,#0b0b0c 0 3px,#3a3b3e 3px 6px)'},{id:'carbon_m',name:'カーボン調（艶消し）',short:'カーボン艶消し',dot:'repeating-linear-gradient(45deg,#151516 0 3px,#2a2a2c 3px 6px)'},{id:'copper',name:'マットカッパー',short:'カッパー',dot:'#b0603a'},{id:'red',name:'レッド',short:'レッド',dot:'#c3121a'}];
 const PO=PAINTS.map(p=>({id:'p:'+p.id,name:p.name,short:p.short,dot:p.dot}));
 const PANELS=CFG.panels.map(a=>({id:a[0],name:a[1],mats:['PAINT_'+a[0]],panel:1,cur:'body',mesh:[],matte:false}));
-const SMALLS=CFG.parts.map(a=>({id:a[0],name:a[1],mats:a[2],std:a[3],cur:'std',mesh:[],matte:false}));
+const SMALLS=CFG.parts.map(a=>({id:a[0],name:a[1],mats:a[2],std:a[3],only:a[4],cur:'std',mesh:[],matte:false}));
+let curYear=CFG.years?CFG.years.find(y=>y.id===CFG.year):null;
 const DET=[...PANELS,...SMALLS],DC={};let curPan=null,curDet=SMALLS[0],panMode='all';
-const opts=d=>[...(d.std?[{id:'std',name:d.std[0]+'（標準）',short:d.std[0],dot:d.std[1]}]:[]),d.panel?{...BODY,name:'車体全体と同じ',short:'全体と同じ'}:BODY,...FIN,...PO];
+const stdOf=d=>(curYear&&curYear.std&&curYear.std[d.id])||d.std;   // 標準の仕上げが年式で違う部品は年式側の名前を使う
+const opts=d=>[...(d.std?[{id:'std',name:stdOf(d)[0]+'（標準）',short:stdOf(d)[0],dot:stdOf(d)[1]}]:[]),d.panel?{...BODY,name:'車体全体と同じ',short:'全体と同じ'}:BODY,...FIN,...PO];
 function detMat(d,o){
   const id=d.cur;if(id==='std'&&!d.matte)return o.userData.src;
   const k=(id==='std'?o.userData.src.uuid:id)+(d.matte?'|m':'')+(d.panel?'|p':'');if(DC[k])return DC[k];let m;
-  if(id==='std'){const a=o.userData.src;m=P([1,1,1],a.metalness,a.roughness,cc(a.clearcoat||0,a.clearcoatRoughness||0));m.color.copy(a.color)}
+  if(id==='std'&&o.userData.src.userData.paint)m=paintM(PU,curPaint);else if(id==='std'){const a=o.userData.src;m=P([1,1,1],a.metalness,a.roughness,cc(a.clearcoat||0,a.clearcoatRoughness||0));m.color.copy(a.color)}
   else if(id==='silver')m=P([.80,.81,.82],1,.08);else if(id==='dark')m=P([.105,.108,.115],1,.10);else if(id==='red')m=P([.50,.008,.012],0,.30,cc(1,.04));
   else if(id==='carbon_g'||id==='carbon_m')m=carbon(id==='carbon_g');else if(id==='gloss')m=P([.006,.006,.007],0,.08,cc());else if(id==='satin')m=P([.013,.013,.014],0,.5);else if(id==='copper')m=P([.50,.22,.11],.75,.42);
   else if(id==='body')m=paintM(PU,curPaint);else{const Q=PAINTS.find(p=>'p:'+p.id===id),U=makeU();applyU(U,Q);m=paintM(U,Q)}
@@ -132,31 +134,65 @@ on('detPart',b=>{if(b.dataset.reset)return SMALLS.forEach(d=>setDet(d,'std',fals
 on('panPart',b=>{if(b.dataset.reset)return PANELS.forEach(d=>setDet(d,'body',false));curPan=PANELS.find(d=>d.id===b.dataset.p)||null;if(!curPan)panMode=b.dataset.p;fillDet($('panRow'),$('panPart'),curPan);showPan()});
 const rowClick=g=>b=>{if(b.dataset.fin)setDet(g(),null,b.dataset.fin==='matte');else if(b.dataset.id)setDet(g(),b.dataset.id)};
 on('detRow',rowClick(()=>curDet));on('panRow',rowClick(()=>curPan));
-$('paints').innerHTML=finB+'<span class="lab">純正色</span>'+STOCK.map(chip).join('')+'<span class="sep"></span><span class="lab">ラッピング・PPF</span>'+PO.slice(STOCK.length).map(o=>chip({...o,id:o.id.slice(2)})).join('');
-$('paints').querySelector('[data-fin=std]').setAttribute('aria-pressed',true);$('paints').querySelector('[data-fin=matte]').setAttribute('aria-pressed',false);
-on('paints',b=>b.dataset.fin?finishBody(b.dataset.fin==='matte'):b.dataset.id&&paintBody(b.dataset.id));
+// 純正色は、その年式で選べた色を先に、ほかの年式の色を後に並べる
+let ownPaint=false;
+function fillPaints(y){const has=p=>!y||!y.colors||y.colors.includes(p.id),A=STOCK.filter(has),B=STOCK.filter(p=>!has(p)),sep='<span class="sep"></span>',lab=s=>`<span class="lab">${s}</span>`,row=$('paints');
+  row.innerHTML=finB+lab(y&&y.colors?(CFG.colLab||['この年式の純正色'])[0]:'純正色')+A.map(chip).join('')+(B.length?sep+lab((CFG.colLab||[0,'ほかの年式の純正色'])[1])+B.map(chip).join(''):'')+sep+lab('ラッピング・PPF')+PO.slice(STOCK.length).map(o=>chip({...o,id:o.id.slice(2)})).join('');
+  row.scrollLeft=0;row.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===curPaint.id));row.querySelectorAll('[data-fin]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fin==='matte')===bodyMatte))}
+fillPaints(curYear);
+on('paints',b=>{if(b.dataset.fin)finishBody(b.dataset.fin==='matte');else if(b.dataset.id){ownPaint=true;paintBody(b.dataset.id)}});
 fillDet($('detRow'),$('detPart'),curDet);fillDet($('panRow'),$('panPart'),null);
 // ---------- 年式とホイール ----------
 const NODES={},WH={type:null,color:'std'},WCOL=[{id:'std',name:'標準の色',short:'標準',dot:CFG.wheelDot||'#a9acb0'},{id:'silver',name:'シルバー',short:'シルバー',dot:'#c9cbce',c:[.56,.57,.58],m:.9,r:.28},{id:'gun',name:'ガンメタ',short:'ガンメタ',dot:'#3a3d42',c:[.115,.118,.125],m:.9,r:.34},{id:'bronze',name:'ブロンズ',short:'ブロンズ',dot:'#8a6a3c',c:[.42,.30,.14],m:1,r:.32},{id:'black',name:'マットブラック',short:'ブラック',dot:'#141416',c:[.03,.03,.032],m:.3,r:.55},{id:'white',name:'ホワイト',short:'ホワイト',dot:'#e8e8e6',c:[.80,.80,.79],m:0,r:.35}],WM={};
-let curYear=CFG.years?CFG.years.find(y=>y.id===CFG.year):null;
-function showGroups(){for(const g in NODES){let v=true;if(g.startsWith('wh_'))v=g==='wh_'+WH.type;else if(g.includes(':'))v=!!curYear&&curYear.show.includes(g);NODES[g].forEach(o=>o.visible=v)}dirty()}
+const wheelG=t=>{const w=CFG.wheels.find(w=>w[0]===t);return(w&&w[2])||['wh_'+t]};   // その型で出すグループ。タイヤなどを型どうしで共有する車は CFG.wheels の3つ目に書く
+// 選べる装備（CFG.opts）を持つ車では、グループ名の「:」より後ろが印の組（+ でつなぐ）。仕様の印（tags）と選んだ状態の印（show）に全部あれば見せる
+const OPTS=CFG.opts||[],OPT={},OWN={},stOf=(k,v)=>OPTS.find(o=>o.id===k).states.find(q=>q.id===v),chosen=()=>OPTS.filter(o=>OPT[o.id]).map(o=>stOf(o.id,OPT[o.id]));let LIFT=0;
+function showGroups(){const wg=wheelG(WH.type),T=new Set([...((curYear&&curYear.tags)||[]),...chosen().flatMap(q=>q.show)]),has=m=>m.split('+').every(t=>T.has(t));
+  for(const g in NODES){const[b,m]=g.split(':');let v=true;if(g.startsWith('wh_'))v=wg.includes(b)&&(!m||has(m));else if(m)v=(!!curYear&&!!curYear.show&&curYear.show.includes(g))||has(m);NODES[g].forEach(o=>o.visible=v)}dirty()}
+// 車高の違う仕様: 車輪とブレーキ（axle）はそのまま、ほかを lift だけ持ち上げる。rear は後輪をさらに内へ寄せる量
+function seatCar(y){LIFT=y.lift||0;const r=y.rear||0;for(const g in NODES)NODES[g].forEach(o=>{const u=o.userData,p=u.p0=u.p0||o.position.clone();o.position.copy(p);if(!/^(wh_|axle)/.test(g))o.position.y+=LIFT;else if(r&&p.z<0)o.position.x-=Math.sign(p.x)*r})}
 function setWheel(t,c){if(t)WH.type=t;if(c)WH.color=c;const W=WCOL.find(w=>w.id===WH.color);
   if(carRoot)carRoot.traverse(o=>{if(!o.isMesh||!o.userData.rim)return;o.material=WH.color==='std'?o.userData.src:(WM[W.id]=WM[W.id]||ao(P(W.c,W.m,W.r,cc(W.id==='black'?0:.5,.08))))});
   showGroups();$('wheelRow').querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===WH.type));$('wheelRow').querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===WH.color));applyEnvK()}
 $('wheelRow').innerHTML=CFG.wheels.map(w=>`<button class="chip type" data-type="${w[0]}">${esc(w[1])}</button>`).join('')+'<span class="sep"></span>'+WCOL.map(chip).join('');
 on('wheelRow',b=>b.dataset.type?setWheel(b.dataset.type):setWheel(null,b.dataset.id));
-function setYear(id,first){const y=CFG.years.find(y=>y.id===id);curYear=y;$('yearRow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
-  $('yearNote').innerHTML=`<div><b>${esc(y.name)}</b><p>${esc(y.sum)}</p></div><ul>${y.pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;WH.color='std';setWheel(y.wheel);if(y.color)paintBody(y.color);if(location.hash!=='#'+id&&!first)try{history.replaceState(null,'','#'+id)}catch(e){}resize()}
-if(CFG.years){$('yearRow').innerHTML=CFG.years.map(y=>`<button class="chip" data-id="${y.id}"><span class="dot" style="background:${y.dot}"></span><span class="lf">${esc(y.tab)}</span><span class="ls">${esc(y.short)}</span></button>`).join('');on('yearRow',b=>setYear(b.dataset.id))}
+// 年式で仕上げが変わる材質（ライトの内枠・銀の帯・濃いガラスなど）を差し替える
+const matOf=n=>n==='PAINT'?(DC.body0=DC.body0||ao(paintM())):mat(n);
+function yearMats(y){if(!carRoot)return;const R=Object.assign({},...chosen().map(q=>q.mats||{}),y.mats||{});carRoot.traverse(o=>{const n=o.userData.mn;if(!n||n.startsWith('PAINT'))return;const[b,g]=n.split('#'),q=g&&R[n]?R[n]:R[b]?R[b]+(g&&R[b]!=='PAINT'?'#'+g:''):n,s=matOf(q);if(o.userData.src!==s)o.material=o.userData.src=s});DET.forEach(d=>setDet(d))}
+// 時期（era）を持つ車は「時期」と「グレード」の2段で選ぶ。時期を替えたときは、同じグレードがあればそれを、なければその時期の代表（def）を選ぶ
+const ERA=CFG.years&&CFG.years.some(y=>y.era)?[...new Set(CFG.years.map(y=>y.era))]:null,inEra=e=>CFG.years.filter(y=>y.era===e),yChip=y=>`<button class="chip" data-id="${y.id}"><span class="dot" style="background:${y.dot}"></span><span class="lf">${esc(y.tab)}</span><span class="ls">${esc(y.short)}</span></button>`;let curEra=null;
+const reveal=row=>{const b=row.querySelector('[aria-pressed=true]');if(!b||!row.clientWidth)return;const l=b.offsetLeft-row.offsetLeft,w=row.clientWidth;if(row.offsetParent&&getComputedStyle(row).position!=='static'){const x=b.offsetLeft;if(x<row.scrollLeft+8||x+b.offsetWidth>row.scrollLeft+w-8)row.scrollLeft=x-(w-b.offsetWidth)/2}else if(l<row.scrollLeft||l+b.offsetWidth>row.scrollLeft+w)row.scrollLeft=l-(w-b.offsetWidth)/2};   // 選んだ物が列の外なら見える所へ寄せる
+function markYear(y){const yr=$('yearRow'),gr=$('gradeRow');if(!ERA){yr.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===y.id));return}
+  if(y.era!==curEra){curEra=y.era;gr.innerHTML=inEra(y.era).map(yChip).join('');gr.scrollLeft=0}
+  yr.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era===y.era));gr.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===y.id));reveal(yr);reveal(gr)}
+// ---------- 選べる装備（内装・サンルーフなど）。自分で選んだものは、グレードを替えても、そこにあれば引き継ぐ ----------
+let curOpt=null,optMsg='';const optL=(y,k)=>(y&&y.opts&&y.opts[k])||[],RULE=CFG.optRule||[];   // RULE: 同時に選べない組 [[種類,状態],[種類,状態],理由]
+function pickOpts(y){OPTS.forEach(o=>{const L=optL(y,o.id);OPT[o.id]=L.includes(OWN[o.id])?OWN[o.id]:L[0]});RULE.forEach(([a,b])=>{if(OPT[a[0]]===a[1]&&OPT[b[0]]===b[1])OPT[b[0]]=optL(y,b[0])[0]});optMsg='';fillOpts()}
+function setOpt(k,v){if(!optL(curYear,k).includes(v))return;OPT[k]=OWN[k]=v;optMsg='';
+  RULE.forEach(([a,b,why])=>{if(OPT[a[0]]===a[1]&&OPT[b[0]]===b[1]){const o=k===a[0]?b:a;OPT[o[0]]=OWN[o[0]]=optL(curYear,o[0]).find(q=>q!==o[1]);optMsg=why+'「'+stOf(o[0],OPT[o[0]]).name+'」に替えました。'}});
+  yearMats(curYear);setWheel();fillOpts();setLamps(lampsOn)}
+function fillOpts(){if(!OPTS.length)return;const y=curYear,L=OPTS.filter(o=>optL(y,o.id).length>(o.eq?0:1)&&(o.always||optL(y,o.id).length>1));if(!L.includes(curOpt))curOpt=L[0];const pr=$('optPart'),rw=$('optRow'),px=pr.scrollLeft;
+  pr.innerHTML=L.map(o=>`<button data-p="${o.id}" aria-pressed="${o===curOpt}">${esc(o.name)}：${esc(stOf(o.id,OPT[o.id]).short)}</button>`).join('');pr.scrollLeft=px;if(!curOpt)return;
+  const A=optL(y,curOpt.id),n=(y.nstd&&y.nstd[curOpt.id])||1,k=A.map(v=>stOf(curOpt.id,v)),same=rw.dataset.k===curOpt.id+A.join();
+  if(!same){rw.innerHTML=k.map((q,i)=>chip({...q,name:q.name+(curOpt.eq?i<n?'（標準）':'（注文装備）':'')})).join('');rw.scrollLeft=0;rw.dataset.k=curOpt.id+A.join()}
+  rw.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===OPT[curOpt.id]));$('optNote').textContent=optMsg||stOf(curOpt.id,OPT[curOpt.id]).note||'';reveal(pr);reveal(rw)}
+if(OPTS.length){on('optPart',b=>{curOpt=OPTS.find(o=>o.id===b.dataset.p);optMsg='';fillOpts()});on('optRow',b=>setOpt(curOpt.id,b.dataset.id))}
+function setYear(id,first){const y=CFG.years.find(y=>y.id===id);curYear=y;markYear(y);
+  $('yearNote').innerHTML=`<div><b>${esc(y.name)}</b><p>${esc(y.sum)}</p></div><ul>${y.pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;pickOpts(y);yearMats(y);if(carRoot)seatCar(y);if(y.wheel!==WH.type)WH.color='std';setWheel(y.wheel);
+  // 自分で選んだ色は、その年式にもあれば（またはラッピングなら）引き継ぐ。なければその年式の代表色にする
+  const keep=ownPaint&&(!y.colors||y.colors.includes(curPaint.id)||!STOCK.includes(curPaint));if(y.color&&!keep){ownPaint=false;paintBody(y.color)}fillPaints(y);if(OPTS.length&&carRoot){const see=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};$('detPart').querySelectorAll('[data-p]').forEach(b=>{const d=SMALLS.find(q=>q.id===b.dataset.p);b.disabled=!d.mesh.some(see)});if(!curDet.mesh.some(see))curDet=SMALLS.find(d=>d.mesh.some(see))||curDet}fillDet($('detRow'),$('detPart'),curDet);setLamps(lampsOn);
+  if(location.hash!=='#'+id&&!first)try{history.replaceState(null,'','#'+id)}catch(e){}resize()}
+if(CFG.years){$('yearRow').innerHTML=ERA?ERA.map(e=>`<button class="chip type" data-era="${esc(e)}"><span class="lf">${esc(e)}</span><span class="ls">${esc((CFG.eras||{})[e]||e)}</span></button>`).join(''):CFG.years.map(yChip).join('');
+  on('yearRow',b=>{if(!ERA)return setYear(b.dataset.id);const L=inEra(b.dataset.era);setYear((L.find(y=>y.tab===curYear.tab)||L.find(y=>y.def)||L[0]).id)});if(ERA)on('gradeRow',b=>setYear(b.dataset.id))}
 // ---------- 視点 ----------
 let fitK=1,cab=null;const spin=$('spin');
 const stopSpin=()=>{controls.autoRotate=false;spin.setAttribute('aria-pressed','false')};
 function goView(k){leaveCab();const p=CFG.views[k].map(v=>v*fitK);camera.position.set(...p);controls.target.copy(HOME);controls.update()}
 // 車内は、座った位置から首を振るように見回す
-function look(){const c=Math.cos(cab.pitch);camera.position.set(...cab.eye);camera.lookAt(cab.eye[0]+Math.sin(cab.yaw)*c,cab.eye[1]+Math.sin(cab.pitch),cab.eye[2]+Math.cos(cab.yaw)*c)}
-function goCab(i){const s=CFG.cabin[i];if(!carRoot)return;stopSpin();const [x,y,z]=s.at,[a,b,c]=s.to,d=Math.hypot(a-x,b-y,c-z);cab={i,eye:[x,y,z],yaw:Math.atan2(a-x,c-z),pitch:Math.asin((b-y)/d),fov:s.fov};controls.enabled=false;camera.near=.02;cabL.intensity=1.5*(ENVK<1?.12:1);$('cabRow').hidden=false;$('cabRow').querySelectorAll('button').forEach((q,j)=>q.setAttribute('aria-pressed',j===i));$('v-cabin').setAttribute('aria-pressed','true');document.body.classList.add('incab');resize()}
-function leaveCab(){if(!cab)return;cab=null;controls.enabled=true;camera.near=.1;cabL.intensity=0;$('cabRow').hidden=true;$('v-cabin').setAttribute('aria-pressed','false');document.body.classList.remove('incab');resize()}
-$('cabRow').innerHTML='<span class="lab">見る場所</span>'+CFG.cabin.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button>`).join('')+'<button data-out="1">外へ戻る</button>';on('cabRow',b=>b.dataset.out?goView('front'):goCab(+b.dataset.i));
+function look(){const c=Math.cos(cab.pitch);const[x,y0,z]=cab.eye,y=y0+LIFT;camera.position.set(x,y,z);camera.lookAt(x+Math.sin(cab.yaw)*c,y+Math.sin(cab.pitch),z+Math.cos(cab.yaw)*c)}
+function goCab(i){const s=CFG.cabin[i];if(!carRoot)return;stopSpin();const [x,y,z]=s.at,[a,b,c]=s.to,d=Math.hypot(a-x,b-y,c-z);cab={i,eye:[x,y,z],yaw:Math.atan2(a-x,c-z),pitch:Math.asin((b-y)/d),fov:s.fov};controls.enabled=false;camera.near=.02;cabL.intensity=1.5*(ENVK<1?.12:1);$('cabRow').hidden=false;$('cabRow').querySelectorAll('[data-i]').forEach((q,j)=>q.setAttribute('aria-pressed',j===i));$('v-cabin').setAttribute('aria-pressed','true');document.body.classList.add('incab');resize()}
+function leaveCab(){if(!cab)return;cab=null;controls.enabled=true;camera.near=.1;cabL.intensity=0;$('cabRow').hidden=true;$('cabRow').querySelector('[data-opt]')?.setAttribute('aria-pressed','false');$('v-cabin').setAttribute('aria-pressed','false');document.body.classList.remove('incab','cabopt');resize()}
+$('cabRow').innerHTML='<span class="lab">見る場所</span>'+CFG.cabin.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button>`).join('')+(OPTS.length?'<button data-opt="1" aria-pressed="false">内装を替える</button>':'')+'<button data-out="1">外へ戻る</button>';on('cabRow',b=>{if(b.dataset.opt){b.setAttribute('aria-pressed',document.body.classList.toggle('cabopt'));fillOpts();return resize()}b.dataset.out?goView('front'):goCab(+b.dataset.i)});
 ['front','side','rear'].forEach(k=>$('v-'+k).onclick=()=>goView(k));$('v-cabin').onclick=()=>cab?goView('front'):goCab(0);
 spin.onclick=()=>{leaveCab();controls.autoRotate=!controls.autoRotate;spin.setAttribute('aria-pressed',controls.autoRotate)};
 let lampsOn=false;function setLamps(v){lampsOn=v;$('lampB').setAttribute('aria-pressed',v);LAMPS.forEach(([m,a,b])=>m.emissiveIntensity=v?b:a)}$('lampB').onclick=()=>setLamps(!lampsOn);
@@ -174,7 +210,7 @@ async function loadModel(){let got=0,txt='';for(const f of CFG.model)txt+=(await
 loadModel().then(g=>{
   const car=g.scene,by={};DET.forEach(d=>d.mats.forEach(m=>by[m]=d));
   car.traverse(o=>{let q=o;while(q&&!q.userData.g)q=q.parent;const G=q?q.userData.g:'base';if(o.userData.g)(NODES[G]=NODES[G]||[]).push(o);if(!o.isMesh)return;
-    const mn=o.material.name,gl=!!GLASS[mn.split('#')[0]];o.material=mn.startsWith('PAINT')?ao(DC.body0=DC.body0||paintM()):mat(mn);o.userData.src=o.material;o.castShadow=!gl&&mn!=='LABEL';o.receiveShadow=!gl;if(gl)o.renderOrder=2;if(mn==='LABEL')o.renderOrder=1;
+    const mn=o.material.name,gl=!!GLASS[mn.split('#')[0]];o.material=mn.startsWith('PAINT')?ao(DC.body0=DC.body0||paintM()):mat(mn);o.userData.src=o.material;o.userData.mn=mn;const clr=!gl&&o.material.transparent;o.castShadow=!gl&&!clr;o.receiveShadow=!gl;if(gl)o.renderOrder=2;if(clr)o.renderOrder=1;
     if(CFG.rim.includes(mn)&&G.startsWith('wh_'))o.userData.rim=1;const d=by[mn];if(d&&!(d.only&&!d.only.test(G)))d.mesh.push(o)});
   carRoot=car;scene.add(car);DET.forEach(d=>setDet(d));setPaint(curPaint.id);
   if(CFG.years){const h=location.hash.slice(1);setYear(CFG.years.some(y=>y.id===h)?h:CFG.year,true)}else setWheel(CFG.wheels[0][0]);
@@ -183,7 +219,7 @@ loadModel().then(g=>{
 const cache={},rgbe=new THREE.RGBELoader(),lightsEl=$('lights'),note=$('lightNote');lightsEl.innerHTML=LIGHTS.map(chip).join('');
 function setLight(id){const L=LIGHTS.find(l=>l.id===id);if(!L)return;lightsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));note.textContent=L.note;
   const cur=()=>lightsEl.querySelector('[aria-pressed=true]')?.dataset.id===id;
-  const apply=t=>{scene.environment=t.env;renderer.toneMappingExposure=L.exp;groundMat.color.set(L.ground);
+  const apply=t=>{scene.environment=t.env;renderer.toneMappingExposure=(CFG.exp&&CFG.exp[L.id])||L.exp;groundMat.color.set(L.ground);
     if(L.night){scene.background=new THREE.Color(L.night.bg);ENVK=L.night.envK;spot.color.set(L.night.color);spot.intensity=L.night.I;shadow.material.opacity=.35}else{scene.background=t.tex;ENVK=1;scene.backgroundBlurriness=L.blur??.35;scene.backgroundIntensity=L.back??1;spot.intensity=0;shadow.material.opacity=L.sun?.85:1}
     const show=!!(L.bg&&t.bg);dome.visible=catcher.visible=show;ground.visible=!show;if(show){DOME.value=t.bg;scene.background=null}
     sun.visible=!!L.sun;if(L.sun){sun.color.set(L.sun.color);sun.intensity=L.sun.I;sun.position.copy(t.dir).multiplyScalar(12)}spot.visible=!!L.night;setLamps(!!L.lamps);applyEnvK();if(cab)cabL.intensity=1.5*(ENVK<1?.12:1);dirty()};
@@ -196,7 +232,7 @@ function setLight(id){const L=LIGHTS.find(l=>l.id===id);if(!L)return;lightsEl.qu
     if(cur()){apply(cache[id]);note.textContent=L.note}}).catch(()=>{note.textContent='照明の読み込みに失敗しました'})}
 on('lights',b=>setLight(b.dataset.id));setLight('sunny');setPaint(curPaint.id);
 // ---------- 操作パネル ----------
-const TABS=[...(CFG.years?[['yearRow','年式','yearNote']]:[]),['paints','ボディ','panPart','panRow'],['detRow','部品の色','detPart'],['wheelRow','ホイール'],['lights','照明','lightNote']],tabsEl=$('tabs');
+const TABS=[...(!CFG.years?[]:!ERA?[['yearRow','年式','yearNote']]:ERA.length<2?[['gradeRow','グレード','yearNote']]:[['yearRow','年式・グレード','gradeRow','yearNote']]),...(OPTS.length?[['optPart','内装・装備','optRow','optNote']]:[]),['paints','ボディ','panPart','panRow'],['detRow','部品の色','detPart'],['wheelRow','ホイール'],['lights','照明','lightNote']],tabsEl=$('tabs');
 tabsEl.innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 const openTab=k=>{TABS.forEach(t=>t.forEach((id,i)=>{if(i!==1)$(id).hidden=t[0]!==k}));if(k==='paints')showPan();tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===k))};
 on('tabs',b=>openTab(b.dataset.t));openTab(TABS[0][0]);
@@ -254,4 +290,4 @@ function dragX(el){
 document.querySelectorAll('.row,.tabs,.views').forEach(dragX);
 const ro=new ResizeObserver(resize);[topEl,stage,botEl].forEach(e=>ro.observe(e));resize();
 renderer.setAnimationLoop(()=>{if(!gal.hidden)return;if(!cab)controls.update();renderer.render(scene,camera)});
-window.__v={goView,goCab,setLight,setPaint,paintBody,setYear:CFG.years?setYear:null,setWheel,setLamps,camera,controls,renderer,scene,openTab,stopSpin,NODES,DET,setDet,THREE};
+window.__v={setOpt,OPT,goView,goCab,setLight,setPaint,paintBody,setYear:CFG.years?setYear:null,setWheel,setLamps,camera,controls,renderer,scene,openTab,stopSpin,NODES,DET,setDet,THREE};

@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>フーガ 370GT 後期 3D</title>
-<meta name="description" content="日産 フーガ 370GT 後期（Y51、2015年以降）を回して見られる3Dビューアー。純正色・ラッピング・PPFへの塗り替え、パネル別と部品別の色替え、照明の切り替え、右ハンドルの車内視点、レンダー画像の一覧がある。暗い画面に実写調の車が大きく表示される。カーコンフィギュレーター、3Dカーモデル。">
-<meta property="og:title" content="日産 フーガ 370GT 後期">
-<meta property="og:description" content="純正7色とラッピング・PPFへの塗り替え、部品ごとの色替え、照明の切り替え、右ハンドルの車内視点。">
+<title>フーガ 後期 3D</title>
+<meta name="description" content="日産 フーガ 後期（Y51、2015年2月〜2022年）を回して見られる3Dビューアー。370GT・Type S・FOUR・VIP・250GT・A Package・HYBRID と特別仕様車（クール エクスクルーシブ、PREMIUM SELECT EDITION）の51仕様を切り替え、布・スエード調・本革・セミアニリン本革の内装、サンルーフ、BOSE、後席の肘掛けやサンシェードも替えられる。純正色・ラッピング・PPFへの塗り替え、パネル別と部品別の色替え、照明の切り替え、右ハンドルの車内視点、レンダー画像の一覧がある。暗い画面に実写調の車が大きく表示される。カーコンフィギュレーター、3Dカーモデル。">
+<meta property="og:title" content="日産 フーガ 後期">
+<meta property="og:description" content="370GT・Type S・FOUR・VIP・250GT・A Package・HYBRID と特別仕様車の51仕様。内装7種・サンルーフ・BOSE などの切り替え、純正7色とラッピング・PPF、右ハンドルの車内視点。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://selo-git.github.io/car-viewer/fuga/">
 <meta property="og:image" content="https://selo-git.github.io/car-viewer/fuga/images/outdoor_f34.jpg">
@@ -17,11 +17,11 @@
 <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
-<div id="stage" aria-label="日産 フーガ 370GT 後期の3Dモデル。ドラッグで回転、ホイールやピンチで拡大縮小"></div>
+<div id="stage" aria-label="日産 フーガ 後期（Y51）の3Dモデル。ドラッグで回転、ホイールやピンチで拡大縮小"></div>
 <header class="top">
   <div>
-    <h1>日産 フーガ 370GT 後期</h1>
-    <p class="sub">Y51型・2015年2月以降の日本仕様（右ハンドル）。ドラッグで回転、ホイールやピンチで拡大。「車内」で運転席にも座れます。</p>
+    <h1>日産 フーガ 後期（Y51）</h1>
+    <p class="sub">2015年2月〜2022年の日本仕様を51通りに分けて再現。時期・グレード・内装・装備・塗装を切り替えられます。ドラッグで回転、ホイールやピンチで拡大。「車内」で運転席にも座れます。</p>
   </div>
   <div class="views">
     <button id="v-front">前</button><button id="v-side">横</button><button id="v-rear">後ろ</button><button id="v-cabin" aria-pressed="false">車内</button>
@@ -34,6 +34,9 @@
   <div class="row parts" id="cabRow" hidden></div>
   <div id="yearNote" hidden></div>
   <div class="row parts" id="yearRow" hidden></div>
+  <div class="row parts" id="gradeRow" hidden></div>
+  <div class="row parts" id="optPart" hidden></div>
+  <div class="row" id="optRow" hidden></div>
   <div class="row parts" id="panPart" hidden></div>
   <div class="row" id="paints" hidden></div>
   <div class="row" id="panRow" hidden></div>
@@ -42,7 +45,7 @@
   <div class="row" id="wheelRow" hidden></div>
   <div class="row" id="lights" hidden></div>
   <div class="tabs" id="tabs"></div>
-  <div class="meta"><span id="lightNote" hidden></span><a href="../">車の一覧へ</a><details id="credit"><summary>モデルの出典と注意</summary><p>車体の土台は <a href="https://sketchfab.com/3d-models/e3218279738446dca311220e9223ac36">2020 Infiniti Q70 Luxury 3.7（ddiaz-design、CC BY-NC-SA 4.0）</a>。これを日本仕様へ作り替え、灯火・グリル・ホイール・タイヤ・内装の表示類・プレートを追加・修正しています。このモデルと画像も同じ条件（非営利・表示・継承）の下にあります。背景と照明は <a href="https://polyhaven.com">Poly Haven（CC0）</a>。個人の趣味の制作物で、日産自動車とは関係ありません。塗装色は写真をもとにした再現で、実物の色見本ではありません。ナンバーの位置の板とナビの地図は架空の表示です。</p></details></div>
+  <div class="meta"><span id="lightNote" hidden></span><span id="optNote" hidden></span><a href="../">車の一覧へ</a><details id="credit"><summary>モデルの出典と注意</summary><p>車体の土台は <a href="https://sketchfab.com/3d-models/e3218279738446dca311220e9223ac36">2020 Infiniti Q70 Luxury 3.7（ddiaz-design、CC BY-NC-SA 4.0）</a>。これを日本仕様へ作り替え、灯火・グリル・ホイール・タイヤ・座席・メーターの表示・後ろの棚・グレードごとの部品などを追加・修正しています。このモデルと画像も同じ条件（非営利・表示・継承）の下にあります。背景と照明は <a href="https://polyhaven.com">Poly Haven（CC0）</a>。仕様の違いは日産の装備表・諸元表・公式写真をもとにしていますが、資料で確かめられず推定した所もあります。個人の趣味の制作物で、日産自動車とは関係ありません。塗装や内装の色は写真をもとにした再現で、実物の色見本ではありません。ナンバーの位置の板とナビの地図は架空の表示です。</p></details></div>
 </div>
 <div id="gal" hidden role="dialog" aria-label="レンダー画像">
   <div class="track" id="track" tabindex="0"></div>

@@ -20,6 +20,7 @@ body.collapsed .bottom,body.collapsed .sub{display:none}
 /* 車内では視界を広く取るため、見る場所と照明だけを残す */
 body.incab .bottom>*:not(#cabRow):not(#lights){display:none!important}
 body.incab .bottom::before{background:linear-gradient(to top,rgba(13,14,17,.62),rgba(13,14,17,0))}
+body.incab.cabopt .bottom>#optPart,body.incab.cabopt .bottom>#optRow{display:flex!important}body.incab.cabopt .bottom>#lights{display:none!important}
 body.incab #lights{display:flex!important}body.incab.collapsed .bottom{display:grid}body.incab.collapsed #lights{display:none!important}
 #panel .ic{display:inline-block;transition:transform .2s}
 body.collapsed #panel .ic{transform:rotate(180deg)}
